@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only regression of the new Digital Zoom (mouse-wheel) and Auto Start settings on the web demo. All targeted flows passed. 1) Grid view has NO zoom UI (zoom-level selector count=0) and ZoomBox.enabled is false - verified. 2) Click tile cam-3 enlarges, zoom indicator shows 'Mouse wheel se zoom'. 3) Scrolling wheel up over cursor zooms toward cursor: scale went 1 -> 2.44x, transform 'translate(-714.9px, -459.8px) scale(2.44)', clamping bounded() keeps content in frame. 4) zoom-reset-button resets scale back to 1 (indicator back to 'Mouse wheel se zoom', reset button unmounts). 5) Pointer drag at scale>1 pans: transform changed from translate(-472.75,-304.05) to (-552.75,-344.05) after dx=-80,dy=-40 mouse drag. 6) Esc returns to grid (16 tiles) and clears zoom (useEffect on enabled=false resets to NONE); re-entering the same tile starts fresh at 1x. 7) Settings tab: settings-auto-start-checkbox toggles from false->true, 'Settings save ho gayi' toast fires, state persists across Live<->Settings navigation (demo.js in-memory). 8) Regression: 16 tiles render, 10 area tabs incl. 'Saare camera 20' + Bijli/Boiler/Boundary/Dispatch/Entry/Godown/Office/Packing/Shed A, camera-name-cam-N and tile fullscreen controls present. HTML5 drag-swap via raw mouse down/up did not fire a swap (expected: react-dnd HTML5 drag requires DnD events; previous iterations verified swap via real DnD). Lock/unlock cannot be exercised in the web demo because demoApi starts with unlocked=true and TopBar does not render a lock-button (no [data-testid='lock-button'] present). View-only mode (ViewOnly.jsx) is only reachable in Electron with --autostart; main agent already validated it under Xvfb.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "ZoomBox.jsx bounded(): when the content aspect ratio differs from the frame (object-cover letterboxing), clamping uses the frame bbox so panning cannot reach cropped-out image edges. For the <img> preview this is fine, but for LivePlayer (video element at native aspect) it may leave a small unreachable band. Not blocking; mention if sharper framing is needed.",
+    "ZoomBox initial wheel-in computes ratio = scale / v.scale where v.scale is the prior value; when prior scale is 1 and clamp caps at MAX=8 after multiple fast wheels, the pivot point stays correct, but the first downward wheel at scale=1 is a no-op because clamp(1*0.8,1,8)=1 and translate stays 0 - intentional. OK.",
+    "ZoomBox has no touch/pinch gesture support - only wheel+pointer-drag. Fine for a mouse-first mill PC, but if a touch panel is ever used, add touch handling.",
+    "LockScreen only renders onBack when prop supplied; good. However web demo never shows the lock-button in TopBar (demo starts unlocked=true), so there is no in-app way to exercise unlock from the preview - only reachable by calling api.lock() programmatically. Consider exposing a demo 'Lock karein' entrypoint so reviewers can see the flow."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "100% on exercised flows"},
+  "test_credentials": "Demo lock password: 1234 (not exercisable in web demo - no lock button rendered)",
+  "seed_data_creation": "None - in-memory demo state, no persistent mutations. Auto-start toggle was flipped on then off to leave state clean.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Digital Zoom testids: zoom-area-cam-N (wheel+pointer surface), zoom-content-cam-N (transformed div), zoom-level (indicator text, 'Mouse wheel se zoom' at 1x or 'Zoom X.Xx'), zoom-reset-button (only visible when scale>1). Settings auto-start testid: settings-auto-start-checkbox. Esc exits focus via useEscape(!!focusId). View-only screen & lock flow are only reachable in real Electron; see /tmp/e2e/t5.js. HTML5 drag-swap cannot be triggered with page.mouse.down/move/up alone - use DataTransfer dispatch if testing programmatically.",
+  "rca of the issue": "N/A - no issues found."
+}
