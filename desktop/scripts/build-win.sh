@@ -13,6 +13,8 @@ mkdir -p vendor
   rm -rf vendor/ffmpeg-static
 }
 
+bash scripts/fetch-cloudflared.sh
+
 rm -rf dist
 yarn electron-builder --win zip --x64 --publish never
 rm -rf dist/win-unpacked

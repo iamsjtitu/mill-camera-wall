@@ -16,6 +16,8 @@ export default function ViewOnly({ onUnlock }) {
     return () => clearInterval(timer);
   }, []);
 
+  const leave = api.isRemote ? () => api.lock().finally(() => window.location.reload()) : onUnlock;
+
   if (!data) return null;
   return (
     <div className="flex h-full flex-col" data-testid="view-only-screen">
@@ -23,8 +25,8 @@ export default function ViewOnly({ onUnlock }) {
         <Cctv className="h-5 w-5 text-primary" />
         <h1 className="truncate text-base font-bold">{data.settings.millName}</h1>
         <span className="text-xs text-muted-foreground">Sirf dekhne ke liye</span>
-        <Button size="sm" variant="outline" className="ml-auto" onClick={onUnlock} data-testid="view-only-unlock-button">
-          <Lock className="mr-2 h-4 w-4" /> Password dalein
+        <Button size="sm" variant="outline" className="ml-auto" onClick={leave} data-testid="view-only-unlock-button">
+          <Lock className="mr-2 h-4 w-4" /> {api.isRemote ? "Logout" : "Password dalein"}
         </Button>
       </header>
       <main className="min-h-0 flex-1">

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "./fields";
 import PasswordForm from "./PasswordForm";
 import VersionPanel from "./VersionPanel";
+import RemotePanel from "./RemotePanel";
 
 export default function SettingsView({ settings, act }) {
   const [millName, setMillName] = useState(settings.millName);
@@ -38,6 +39,7 @@ export default function SettingsView({ settings, act }) {
           <PasswordForm act={act} />
         </div>
       </div>
+      <RemotePanel act={act} />
       <VersionPanel />
     </div>
   );

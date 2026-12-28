@@ -28,7 +28,7 @@ function App() {
           : auth.viewOnly && !askPassword
             ? <ViewOnly onUnlock={() => setAskPassword(true)} />
             : <LockScreen isSetup={!auth.hasPassword} onBack={auth.viewOnly ? () => setAskPassword(false) : undefined}
-                onUnlocked={() => setAuth({ unlocked: true, hasPassword: true })} />)}
+                onUnlocked={() => api.status().then(setAuth)} />)}
       </div>
       <AppFooter />
       <Toaster theme="dark" position="top-center" richColors />

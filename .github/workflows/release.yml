@@ -34,6 +34,7 @@ jobs:
         working-directory: desktop
         run: |
           mkdir -p vendor && cp node_modules/ffmpeg-static/ffmpeg.exe vendor/ffmpeg.exe
+          bash scripts/fetch-cloudflared.sh
           VERSION="$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')").${{ github.run_number }}"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           yarn electron-builder --win nsis --x64 --publish never \

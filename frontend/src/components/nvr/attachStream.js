@@ -1,6 +1,13 @@
 // Feeds fragmented MP4 chunks into a <video> and keeps playback close to live.
 export function attachStream({ video, start, onPlaying, onUnsupported, onError }) {
-  const media = new MediaSource();
+  // iPhone Safari only has ManagedMediaSource
+  const Source = window.ManagedMediaSource || window.MediaSource;
+  if (!Source) {
+    onError("Is browser mein live video nahi chalta");
+    return () => {};
+  }
+  const media = new Source();
+  video.disableRemotePlayback = true;
   const url = URL.createObjectURL(media);
   const queue = [];
   let buffer = null;
@@ -30,7 +37,7 @@ export function attachStream({ video, start, onPlaying, onUnsupported, onError }
     if (closed) return;
     if (msg.type === "error") return onError(msg.message);
     if (msg.type === "init") {
-      if (!MediaSource.isTypeSupported(msg.mime)) return onUnsupported();
+      if (!Source.isTypeSupported(msg.mime)) return onUnsupported();
       buffer = media.addSourceBuffer(msg.mime);
       buffer.addEventListener("updateend", onUpdate);
     }

@@ -78,6 +78,8 @@ export const demoApi = {
     clipListeners.add(listener);
     return () => clipListeners.delete(listener);
   },
+  remoteStatus: () => ok({ enabled: false, hostname: "", hasToken: false, port: 8787, state: "off", message: "" }),
+  saveRemote: windowsOnly,
   swapCameras: async (a, b) => {
     const byId = (id) => cameras.find((c) => c.id === id);
     const [first, second] = [byId(a), byId(b)];

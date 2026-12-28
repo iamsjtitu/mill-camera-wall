@@ -13,6 +13,8 @@ Windows Firewall pooche to "Private network" par Allow karein.
 Photo: Videos\MillCamera\Snapshots, Clip: Videos\MillCamera\Clips (Settings se folder badal sakte hain).
 Record button dabayein, dobara dabayein to clip save ho jaati hai (zyada se zyada 30 minute).
 Apne aap recording nahi hoti.
+Internet se dekhna: Settings > "Internet se dekhein". Cloudflare domain aur tunnel token chahiye.
+Software khula aur computer chalu rehna zaroori hai. Bahar se sirf camera dekh sakte hain.
 Har photo ke niche camera ka naam, tareekh aur samay likha aata hai. "Photos" tab mein saari photo dikhti hain.
 Auto start: Settings mein chalu karein. Windows login hote hi camera screen khulti hai (sirf dekhne ke liye).
 Zoom: camera ko bada karke mouse wheel ghumayein, pakad kar idhar-udhar karein. "Zoom photo" sirf dikh raha hissa save karta hai.

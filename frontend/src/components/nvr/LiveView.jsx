@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Cctv } from "lucide-react";
+import { api } from "@/api";
 import { Button } from "@/components/ui/button";
 import CameraTile from "./CameraTile";
 import GridControls from "./GridControls";
@@ -8,7 +9,8 @@ import AreaDialog from "./AreaDialog";
 import NameDialog from "./NameDialog";
 import { useEscape } from "./useEscape";
 
-const savedLayout = () => Number(localStorage.getItem("layout")) || 16;
+// internet viewers start with fewer streams to spare the mill's upload speed
+const savedLayout = () => Number(localStorage.getItem("layout")) || (api.isRemote ? 4 : 16);
 
 export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act, readOnly }) {
   const [layout, setLayout] = useState(savedLayout);

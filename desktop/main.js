@@ -10,6 +10,7 @@ const { createClips, listMedia, mediaPath } = require("./lib/clips");
 const { discover, portOpen } = require("./lib/discovery");
 const { findChannels } = require("./lib/nvr");
 const { createUpdater } = require("./lib/updater");
+const { createRemoteAccess, MIN_PASSWORD } = require("./lib/remoteAccess");
 
 const ffmpeg = app.isPackaged ? path.join(process.resourcesPath, "ffmpeg.exe") : require("ffmpeg-static");
 const streams = new Map();
@@ -17,6 +18,7 @@ let store;
 let clips;
 let win;
 let updater;
+let remote;
 let unlocked = false;
 let viewOnly = false;
 let installingUpdate = false;
@@ -119,7 +121,11 @@ function registerAuth() {
   }, open);
   handle("auth:change", (oldPw, newPw) => {
     if (!store.checkPassword(oldPw)) throw new Error("Purana password galat hai");
+    if (store.remote().enabled && String(newPw).length < MIN_PASSWORD) {
+      throw new Error("Internet access chalu hai - password kam se kam 8 akshar ka rakhein");
+    }
     store.setPassword(newPw);
+    remote.revokeAll();
   });
 }
 
@@ -193,6 +199,28 @@ function registerFiles() {
   });
 }
 
+function registerRemote() {
+  remote = createRemoteAccess({
+    store,
+    command: app.isPackaged ? path.join(process.resourcesPath, "cloudflared.exe") : process.env.CLOUDFLARED || "cloudflared",
+    server: {
+      root: path.join(__dirname, "renderer"),
+      version: app.getVersion(),
+      checkPassword: store.checkPassword,
+      // internet viewers get names and areas only, never addresses or logins
+      getState: () => ({
+        settings: { millName: store.settings().millName },
+        cameras: store.cameras().map(({ id, name, zone, rev }) => ({ id, name, zone, rev })),
+      }),
+      startStream: (camId, { quality, transcode }, onMessage) =>
+        startStream({ ffmpeg, url: store.url(camId, quality), transcode, onMessage }),
+    },
+  });
+  handle("remote:status", () => remote.status());
+  handle("remote:save", (input) => remote.save(input));
+  remote.apply();
+}
+
 function registerUpdater() {
   // Only the installed (Setup.exe) build ships app-update.yml; the portable zip cannot update itself.
   const supported = app.isPackaged && fs.existsSync(path.join(process.resourcesPath, "app-update.yml"));
@@ -205,6 +233,7 @@ function registerUpdater() {
       // the installer cannot replace ffmpeg.exe while it is still running
       stopStreams();
       await clips.stopAll();
+      await remote.stop();
       await new Promise((r) => setTimeout(r, 1000));
     },
     onState: (state) => win && !win.isDestroyed() && win.webContents.send("update:state", state),
@@ -252,6 +281,7 @@ else {
     registerAuth();
     registerCameras();
     registerFiles();
+    registerRemote();
     createWindow();
     registerUpdater();
     powerSaveBlocker.start("prevent-app-suspension");
@@ -260,5 +290,6 @@ else {
   app.on("before-quit", () => {
     stopStreams();
     clips?.stopAll();
+    remote?.stop();
   });
 }

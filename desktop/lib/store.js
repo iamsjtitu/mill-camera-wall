@@ -7,7 +7,7 @@ const maskUrl = (url = "") => url.replace(/\/\/[^/]*@/, "//***@").replace(/passw
 const HOST = /^[a-zA-Z0-9.-]+$/;
 
 function createStore({ file, defaultFolder, encrypt, decrypt }) {
-  const data = { auth: null, cameras: [], settings: { millName: "Meri Mill", autoStart: false, folder: defaultFolder } };
+  const data = { auth: null, remote: null, cameras: [], settings: { millName: "Meri Mill", autoStart: false, folder: defaultFolder } };
   if (fs.existsSync(file)) {
     try {
       Object.assign(data, JSON.parse(fs.readFileSync(file, "utf8")));
@@ -125,6 +125,15 @@ function createStore({ file, defaultFolder, encrypt, decrypt }) {
       return buildUrl(cam, secret, "main");
     },
     settings: () => ({ ...data.settings }),
+    // kept apart from settings so the tunnel token never reaches any screen
+    remote() {
+      const r = data.remote || {};
+      return { enabled: !!r.enabled, hostname: r.hostname || "", token: r.token ? decrypt(r.token) : "" };
+    },
+    saveRemote({ enabled, hostname, token }) {
+      data.remote = { enabled: !!enabled, hostname, token: token ? encrypt(token) : "" };
+      persist();
+    },
     saveSettings(patch) {
       if (patch.millName !== undefined) data.settings.millName = String(patch.millName).trim().slice(0, 60);
       if (patch.autoStart !== undefined) data.settings.autoStart = !!patch.autoStart;

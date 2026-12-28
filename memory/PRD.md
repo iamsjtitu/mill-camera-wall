@@ -46,3 +46,8 @@ Photo stamp (name + date/time strip under every photo, rendered on canvas in ren
 
 ## Iteration 8
 User GitHub run #1 (iamsjtitu/mill-camera-wall) failed at publish: 422 "Published releases must have a valid tag". Workflow now builds with --publish never and publishes via `gh release create --target $GITHUB_SHA`. Repo returns 404 anonymously (private): in-app updates need it public (or a token/public-releases-repo solution).
+
+## Iteration 9: Internet viewing via Cloudflare Tunnel
+User choices: own domain only (tunnel token), view-only remote, same password as the software (min 8 chars enforced for remote).
+`desktop/lib/{remote,remoteAccess,tunnel,sessions}.js`: loopback server :8787 serving the renderer + /api + /ws/stream, spawns cloudflared (pinned 2026.12.2, sha256 checked by scripts/fetch-cloudflared.sh). Frontend `api/remote.js`. Settings > "Internet se dekhein". Electron Xvfb test with fake cloudflared passed (/tmp/e2e/t8.js).
+Not verified: real Cloudflare account/domain, iPhone Safari, Windows. Cloudflare Free/Pro/Business terms restrict video via proxy (user must be told).

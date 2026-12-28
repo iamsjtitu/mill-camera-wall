@@ -34,6 +34,10 @@
         "to": "ffmpeg.exe"
       },
       {
+        "from": "vendor/cloudflared.exe",
+        "to": "cloudflared.exe"
+      },
+      {
         "from": "README.txt",
         "to": "README.txt"
       }
@@ -51,6 +55,7 @@
     }
   },
   "dependencies": {
-    "electron-updater": "^6.8.11"
+    "electron-updater": "^6.8.11",
+    "ws": "^8.23.4"
   }
 }
