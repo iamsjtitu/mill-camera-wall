@@ -5,6 +5,7 @@ import LivePlayer from "./LivePlayer";
 import RecBadge from "./RecBadge";
 import { dragProps } from "./dragProps";
 import ZoomBox from "./ZoomBox";
+import { cropVisible } from "./cropVisible";
 
 const Action = ({ title, onClick, testId, children }) => (
   <button title={title} onClick={(e) => { e.stopPropagation(); onClick(); }} data-testid={testId}
@@ -13,14 +14,18 @@ const Action = ({ title, onClick, testId, children }) => (
 
 export default function CameraTile({ camera, single, focused, compact, onToggleFocus, onRename, act, readOnly }) {
   const recording = camera.recordingSince > 0;
-  const takeSnapshot = () => api.snapshot(camera.id)
-    .then(({ file }) => toast.success("Photo save ho gaya", { description: file, action: { label: "Dikhayein", onClick: () => api.showFile(file) } }))
-    .catch((e) => toast.error(e.message));
+  const saved = ({ file }) => toast.success("Photo save ho gaya", { description: file, action: { label: "Dikhayein", onClick: () => api.showFile(file) } });
+  const failed = (e) => toast.error(e.message);
+  const takeSnapshot = () => api.snapshot(camera.id).then(saved).catch(failed);
+  const takeZoomPhoto = (frame, view) => {
+    if (api.isDemo) return toast.info("Demo hai - zoom photo Windows software mein save hogi");
+    return cropVisible(frame, view).then((bytes) => api.saveZoomPhoto(camera.id, bytes)).then(saved).catch(failed);
+  };
 
   return (
     <div className={`group relative min-h-0 overflow-hidden border bg-black hover:border-primary ${focused ? "" : "cursor-pointer"}`}
       onClick={focused ? undefined : onToggleFocus} {...(focused || readOnly ? {} : dragProps(camera.id, act))} data-testid={`camera-tile-${camera.id}`}>
-      <ZoomBox enabled={focused} camId={camera.id}>
+      <ZoomBox enabled={focused} camId={camera.id} onPhoto={readOnly ? undefined : takeZoomPhoto}>
         {api.isDemo
           ? <img src={camera.preview} alt={camera.name} draggable={false} className="h-full w-full object-cover opacity-80" />
           : <LivePlayer cameraId={camera.id} quality={single ? "main" : "sub"} />}

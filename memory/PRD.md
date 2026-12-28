@@ -37,3 +37,6 @@ Drag-and-drop camera order (swap; tiles and sidebar; persisted). Electron Xvfb t
 
 ## Iteration 5
 Auto start (Settings toggle, `--autostart` opens view-only camera screen without password; all other IPC needs password). Mouse-wheel digital zoom + pan in big view. Electron Xvfb test passed (/tmp/e2e/t5.js). Windows login-item registration not verified.
+
+## Iteration 6
+Zoom photo: saves only the visible zoomed region at source resolution to Snapshots (not available in view-only). Electron Xvfb test passed (/tmp/e2e/t6.js).

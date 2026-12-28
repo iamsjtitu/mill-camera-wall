@@ -11,9 +11,10 @@ const bounded = (scale, x, y, box) => ({
   y: clamp(y, box.height * (1 - scale), 0),
 });
 
-export default function ZoomBox({ enabled, camId, children }) {
+export default function ZoomBox({ enabled, camId, onPhoto, children }) {
   const [view, setView] = useState(NONE);
   const last = useRef(null);
+  const frame = useRef(null);
   useEffect(() => { if (!enabled) setView(NONE); }, [enabled]);
 
   const zoom = (e) => {
@@ -45,7 +46,7 @@ export default function ZoomBox({ enabled, camId, children }) {
 
   return (
     <>
-      <div className={`h-full w-full ${view.scale > 1 ? "cursor-grab active:cursor-grabbing" : ""}`} data-testid={`zoom-area-${camId}`}
+      <div ref={frame} className={`h-full w-full ${view.scale > 1 ? "cursor-grab active:cursor-grabbing" : ""}`} data-testid={`zoom-area-${camId}`}
         onWheel={zoom} onPointerDown={grab} onPointerMove={pan} onPointerUp={release} onPointerCancel={release}>
         <div className="h-full w-full origin-top-left select-none" data-testid={`zoom-content-${camId}`}
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>{children}</div>
@@ -53,6 +54,11 @@ export default function ZoomBox({ enabled, camId, children }) {
       {enabled && (
         <div className="absolute right-1 top-1 flex items-center gap-2 bg-black/70 px-2 py-1 font-mono text-[11px] text-white">
           <span data-testid="zoom-level">{view.scale > 1 ? `Zoom ${view.scale.toFixed(1)}x` : "Mouse wheel se zoom"}</span>
+          {view.scale > 1 && onPhoto && (
+            <button className="bg-emerald-500 px-2 text-black" onClick={() => onPhoto(frame.current, view)} data-testid="zoom-photo-button">
+              Zoom photo
+            </button>
+          )}
           {view.scale > 1 && (
             <button className="bg-primary px-2 text-black" onClick={() => setView(NONE)} data-testid="zoom-reset-button">Reset</button>
           )}

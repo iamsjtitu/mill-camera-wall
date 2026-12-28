@@ -147,12 +147,19 @@ function registerCameras() {
   }, { open: true });
 }
 
+function saveZoomPhoto(id, bytes) {
+  const file = mediaPath(path.join(store.settings().folder, "Snapshots"), `${findCamera(id).name} zoom`, "jpg");
+  fs.writeFileSync(file, Buffer.from(bytes));
+  return { file };
+}
+
 function applyAutoStart() {
   if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!store.settings().autoStart, args: ["--autostart"] });
 }
 
 function registerFiles() {
   handle("snapshot", snapshot);
+  handle("snapshot:zoom", saveZoomPhoto);
   handle("record:set", setRecording);
   handle("recordings:list", () => listClips(store.settings().folder, clips.activeFiles())
     .map((r) => ({ ...r, url: pathToFileURL(r.file).href })));

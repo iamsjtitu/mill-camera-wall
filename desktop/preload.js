@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld("nvr", {
     };
   },
   snapshot: (id) => call("snapshot", id),
+  saveZoomPhoto: (id, bytes) => call("snapshot:zoom", id, bytes),
   setRecording: (id, on) => call("record:set", id, on),
   swapCameras: (a, b) => call("camera:swap", a, b),
   setLabels: (list) => call("camera:labels", list),
