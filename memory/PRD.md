@@ -26,3 +26,4 @@ Electron E2E on Linux/Xvfb with a fake RTSP server passed; web demo + download A
 ## Added (Dec 2026, iteration 2)
 Auto update (electron-updater + `.github/workflows/release.yml`: push to main/master builds NSIS installer, version 1.0.<run>, publishes a GitHub Release; repo must be public), update banner with progress, version display, developer credit footer (9x.Design), click tile to enlarge + Esc to close, DVR/NVR auto-detect all channels, show-password eye.
 Not verified: GitHub Actions run, NSIS build (cannot run on arm64 pod), real update on Windows.
+Iteration 2 testing: web demo 19/19 passed (test_reports/iteration_2.json); Electron Xvfb DVR add, enlarge, Esc passed.
