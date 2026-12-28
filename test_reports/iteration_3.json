@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only regression of the web demo preview for the new no-recording / area-screens / camera-rename UX. All 5 scenarios passed. 1) Tile record toggle: click starts a clip, REC mm:ss badge appears on tile, top-bar 'REC 1' counter shows, info toast 'Clip record ho rahi hai, rokne par save hogi' displays; second click stops and info toast 'Demo hai - asli clip Windows software mein save hogi' appears. No 'Sab record karein' button or max-GB UI anywhere. 2) Clips tab labelled 'Clips' (not Recordings), camera filter + date filter + 'Folder kholein' + clip summary all present, 4 demo clip rows render. 3) AreaBar shows 'Saare camera 20' + 9 zone tabs (Bijli/Boiler/Boundary/Dispatch/Entry/Godown/Office/Packing/Shed A) with per-zone counts + '+ Area screen banayein'. Creating TEST_Zone with 3 cameras closes dialog, auto-selects the new tab, grid shows exactly 3 tiles; selection persists after Live->Settings->Live. 'Badlein' edit renames TEST_Zone -> TEST_Zone2 (old tab gone, new tab present). 'Area hatayein' removes the tab. 4) Click camera name opens NameDialog (grid stays at 16 tiles - does NOT enlarge); saving updates the tile label and a brand-new zone tab appears in AreaBar; 'Naam save ho gaya' toast shown. 5) Escape handling: single-tile focus closes with Esc; with focus+dialog open, first Esc closes only the dialog and keeps the tile focused, second Esc exits focus - matches the capture-phase guard in LiveView.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "AreaDialog.apply() clears zone='' for any camera removed from an area or when the whole area is deleted. Side-effect: deleting a created area wipes those cameras' original zones (observed Entry count 2->1 after we deleted TEST_Zone that contained cam-1). Intentional per the 'ek camera ek hi area mein rehta hai' rule, but worth noting - no undo.",
+    "RecordingsView filters by r.camName equality; renaming a camera after a clip is recorded will orphan historical clips from the dropdown (minor, electron side).",
+    "NameDialog saves trim()-ed zone but does not normalise case - 'Godown' and 'godown' would create two tabs. Non-blocking."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "100%"},
+  "test_credentials": "Demo lock password: 1234 (not exercised this iteration - app came unlocked)",
+  "seed_data_creation": "In-memory demo state only - tests created TEST_Zone / TEST_Zone2 / TEST_AreaZ and TEST_Cam2, then cleaned them up by deleting the area and restoring cam-2's name/zone. Demo state resets on reload anyway.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All new features from this iteration are green on the web demo. Real Electron clip save/open-folder/listRecordings cannot be exercised in the browser (demo.js throws 'Demo hai - ye sirf Windows software mein chalega' for snapshot/openFolder/showFile/openRecording/deleteRecording). Main agent already validated the real Electron flows under Xvfb per the brief. data-testids used: camera-record-toggle-cam-N, rec-indicator-cam-N, recording-count, recordings-tab-button, recording-camera-filter, recording-date-filter, area-bar, area-tab-all, area-tab-<zone>, area-create-button, area-name-input, area-camera-cam-N, area-save-button, area-edit-button, area-delete-button, camera-name-cam-N, rename-name-input, rename-zone-input, rename-save-button, name-dialog, area-dialog.",
+  "rca of the issue": "N/A - no issues found."
+}
