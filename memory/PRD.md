@@ -31,3 +31,6 @@ Iteration 2 testing: web demo 19/19 passed (test_reports/iteration_2.json); Elec
 ## Changed (Dec 2026, iteration 3, user request)
 No continuous/automatic recording, no auto-delete, no "record all", no max-GB setting. Record button saves a clip to <folder>/Clips (30 min max), like a photo. Area screens (camera.zone) with create/edit dialog; click camera name on a tile to rename/set area. Electron Xvfb test passed (/tmp/e2e/t3.js).
 P1 tray/background recording idea is dropped (user does not want recording).
+
+## Iteration 4
+Drag-and-drop camera order (swap; tiles and sidebar; persisted). Electron Xvfb test passed (/tmp/e2e/t4.js).

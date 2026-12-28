@@ -98,6 +98,13 @@ function createStore({ file, defaultFolder, encrypt, decrypt }) {
       data.cameras = data.cameras.filter((c) => c.id !== id);
       persist();
     },
+    swapCameras(a, b) {
+      const i = data.cameras.findIndex((c) => c.id === a);
+      const j = data.cameras.findIndex((c) => c.id === b);
+      if (i < 0 || j < 0) return;
+      [data.cameras[i], data.cameras[j]] = [data.cameras[j], data.cameras[i]];
+      persist();
+    },
     // Renames cameras / assigns areas without restarting their streams.
     setLabels(list) {
       for (const { id, name, zone } of list) {

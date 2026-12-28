@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld("nvr", {
   },
   snapshot: (id) => call("snapshot", id),
   setRecording: (id, on) => call("record:set", id, on),
+  swapCameras: (a, b) => call("camera:swap", a, b),
   setLabels: (list) => call("camera:labels", list),
   onClip: (listener) => {
     const forward = (_e, result) => listener(result);

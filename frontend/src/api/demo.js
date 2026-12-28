@@ -72,6 +72,11 @@ export const demoApi = {
     clipListeners.add(listener);
     return () => clipListeners.delete(listener);
   },
+  swapCameras: async (a, b) => {
+    const byId = (id) => cameras.find((c) => c.id === id);
+    const [first, second] = [byId(a), byId(b)];
+    cameras = cameras.map((c) => (c.id === a ? second : c.id === b ? first : c));
+  },
   setLabels: async (list) => {
     cameras = cameras.map((c) => ({ ...c, ...list.find((l) => l.id === c.id) }));
   },

@@ -52,7 +52,7 @@ export default function Dashboard({ onLock }) {
       <TopBar settings={settings} cameras={cameras} view={view} onView={setView} onLock={onLock}
         onAdd={() => setEditing({})} onScan={() => setScanOpen(true)} />
       <div className="flex min-h-0 flex-1">
-        <Sidebar cameras={cameras} focusId={focusId} onFocus={focus} onEdit={setEditing} onRemove={setRemoving} />
+        <Sidebar cameras={cameras} focusId={focusId} onFocus={focus} onEdit={setEditing} onRemove={setRemoving} act={act} />
         <main className="min-w-0 flex-1">
           {view === "live" && <LiveView cameras={cameras} focusId={focusId} onFocus={setFocusId} act={act}
             onAdd={() => setEditing({})} onScan={() => setScanOpen(true)} />}

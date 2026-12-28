@@ -119,6 +119,7 @@ function registerCameras() {
     cameras: store.cameras().map((c) => ({ ...c, recordingSince: clips.since(c.id) })),
   }));
   handle("camera:save", (input) => store.saveCamera(input));
+  handle("camera:swap", (a, b) => store.swapCameras(a, b));
   handle("camera:labels", (list) => store.setLabels(list));
   handle("camera:addMany", (list) => store.addCameras(list));
   handle("camera:addNvr", addNvr);

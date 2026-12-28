@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { dragProps } from "./dragProps";
 
-export default function Sidebar({ cameras, focusId, onFocus, onEdit, onRemove }) {
+export default function Sidebar({ cameras, focusId, onFocus, onEdit, onRemove, act }) {
   const [query, setQuery] = useState("");
   const q = query.toLowerCase();
   const shown = cameras.filter((c) => `${c.name} ${c.zone} ${c.host}`.toLowerCase().includes(q));
@@ -15,7 +16,7 @@ export default function Sidebar({ cameras, focusId, onFocus, onEdit, onRemove })
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto">
         {shown.map((cam) => (
-          <li key={cam.id} className={`group flex items-center border-l-2 ${focusId === cam.id ? "border-primary bg-accent" : "border-transparent hover:bg-muted"}`}>
+          <li key={cam.id} {...dragProps(cam.id, act)} data-testid={`sidebar-row-${cam.id}`} className={`group flex items-center border-l-2 ${focusId === cam.id ? "border-primary bg-accent" : "border-transparent hover:bg-muted"}`}>
             <button className="min-w-0 flex-1 px-3 py-2 text-left" onClick={() => onFocus(cam.id)} data-testid={`sidebar-camera-${cam.id}`}>
               <span className="flex items-center gap-2 text-sm">
                 {cam.recordingSince > 0 && <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />}

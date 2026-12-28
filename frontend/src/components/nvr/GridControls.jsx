@@ -41,7 +41,8 @@ export default function GridControls({ layout, page, pages, shown, focused, onPa
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
-      <div className="ml-auto flex gap-2">
+      <div className="ml-auto flex items-center gap-2">
+        {!focused && <span className="hidden text-xs text-muted-foreground 2xl:block">Camera ko kheench kar jagah badlein</span>}
         <Button size="sm" variant="outline" onClick={() => snapshotAll(shown)} data-testid="bulk-snapshot-all-button">
           <Camera className="mr-2 h-4 w-4" /> Screen ke photo
         </Button>

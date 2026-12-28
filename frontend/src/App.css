@@ -18,3 +18,8 @@
     visibility: hidden;
   }
 }
+
+[data-drop] {
+  outline: 3px solid #0ea5e9;
+  outline-offset: -3px;
+}

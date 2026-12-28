@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { api } from "@/api";
 import LivePlayer from "./LivePlayer";
 import RecBadge from "./RecBadge";
+import { dragProps } from "./dragProps";
 
 const Action = ({ title, onClick, testId, children }) => (
   <button title={title} onClick={(e) => { e.stopPropagation(); onClick(); }} data-testid={testId}
@@ -17,9 +18,9 @@ export default function CameraTile({ camera, single, focused, compact, onToggleF
 
   return (
     <div className={`group relative min-h-0 overflow-hidden border bg-black hover:border-primary ${focused ? "" : "cursor-pointer"}`}
-      onClick={focused ? undefined : onToggleFocus} data-testid={`camera-tile-${camera.id}`}>
+      onClick={focused ? undefined : onToggleFocus} {...(focused ? {} : dragProps(camera.id, act))} data-testid={`camera-tile-${camera.id}`}>
       {api.isDemo
-        ? <img src={camera.preview} alt={camera.name} className="h-full w-full object-cover opacity-80" />
+        ? <img src={camera.preview} alt={camera.name} draggable={false} className="h-full w-full object-cover opacity-80" />
         : <LivePlayer cameraId={camera.id} quality={single ? "main" : "sub"} />}
       <button title="Naam aur area badlein" onClick={(e) => { e.stopPropagation(); onRename(camera); }} data-testid={`camera-name-${camera.id}`}
         className={`absolute left-1 top-1 flex max-w-[95%] items-center gap-1.5 bg-black/70 px-1.5 py-0.5 font-mono text-white hover:bg-primary hover:text-black ${compact ? "text-[9px]" : "text-[11px]"}`}>
