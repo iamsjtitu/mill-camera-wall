@@ -51,3 +51,6 @@ User GitHub run #1 (iamsjtitu/mill-camera-wall) failed at publish: 422 "Publishe
 User choices: own domain only (tunnel token), view-only remote, same password as the software (min 8 chars enforced for remote).
 `desktop/lib/{remote,remoteAccess,tunnel,sessions}.js`: loopback server :8787 serving the renderer + /api + /ws/stream, spawns cloudflared (pinned 2026.12.2, sha256 checked by scripts/fetch-cloudflared.sh). Frontend `api/remote.js`. Settings > "Internet se dekhein". Electron Xvfb test with fake cloudflared passed (/tmp/e2e/t8.js).
 Not verified: real Cloudflare account/domain, iPhone Safari, Windows. Cloudflare Free/Pro/Business terms restrict video via proxy (user must be told).
+
+## Iteration 10 (user bug: CP Plus/VIGI mill, bulk add showed wrong password)
+Company auto-detected from RTSP realm (`lib/detect.js`), "auto" default in forms, saved wrong brands fixed on app start, re-adding existing cameras updates password/company, fixed false "password galat" from hex addresses. Electron test /tmp/e2e/t9.js passed. User cameras: CPPLUS + TP-Link VIGI at 192.168.31.x.
