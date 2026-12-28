@@ -1,0 +1,335 @@
+{
+  "project_name": "MillCam VMS - Industrial CCTV Monitoring Desktop Suite",
+  "app_type": "desktop CCTV monitoring app (Electron renderer in React + Tailwind + shadcn/ui)",
+  "language_and_tone": "Hinglish (Hindi in Latin script like 'Camera Jodein', 'Network Scan Ho Raha Hai', 'Live Dekhein', 'Recordings Playback', 'Storage Khali Karein') + Industrial Hindi-English bilingual clarity",
+  "archetype": "ARCHETYPE 2: THE PERFORMANCE PRO & COMMAND CENTER TACTICAL MINIMALISM",
+  "color_palette": {
+    "theme": "Industrial High-Precision Dark Mode (Control Room Tactical)",
+    "background_primary": "#0B0E14",
+    "background_secondary": "#111620",
+    "background_surface": "#161D2A",
+    "background_surface_elevated": "#1E2738",
+    "border_subtle": "#243046",
+    "border_highlight": "#384B6E",
+    "text_primary": "#F1F5F9",
+    "text_secondary": "#94A3B8",
+    "text_muted": "#64748B",
+    "accent_recording_red": "#EF4444",
+    "accent_live_emerald": "#10B981",
+    "accent_tactical_amber": "#F59E0B",
+    "accent_brand_cyan": "#0EA5E9",
+    "hover_state": "#232E42"
+  },
+  "typography": {
+    "offline_font_strategy": "Desktop offline mode compatible: use system UI monospace and robust sans stack in CSS, e.g. -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Inter', 'Consolas', 'Menlo', sans-serif with monospace clock overlays",
+    "heading_font": "Segoe UI, -apple-system, sans-serif, font-bold tracking-tight",
+    "hud_telemetry_font": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace",
+    "scale": {
+      "app_title": "text-lg sm:text-xl font-bold tracking-tight",
+      "section_title": "text-base font-semibold tracking-wide uppercase text-slate-300",
+      "tile_label": "text-xs font-mono font-medium tracking-wide",
+      "body": "text-xs sm:text-sm text-slate-300",
+      "hud_data": "text-[11px] font-mono"
+    }
+  },
+  "layout_architecture": {
+    "viewport_targets": "1366x768 and 1920x1080 (Non-scrolling fixed application window with independent panel scrolling)",
+    "window_chrome": "Industrial Custom Windows titlebar with App Logo, Mill Name badge ('Radhe Shyam Cotton & Flour Mill - CCTV Room'), System Clock (IST HH:mm:ss DD/MM/YYYY), Live Status, Password Lock Quick-Trigger, and Window controls minimize/maximize/close",
+    "main_split": "3-column command layout: [Left Sidebar (280px / collapsible 60px): Mill Zones & Camera Trees + Device Health] | [Center Canvas (Flexible Flex-1): Live Grid Matrix / Playback Studio / Discovery Radar] | [Right Utility Drawer (Collapsible 300px): PTZ controls, Instant Snapshot Carousel, Camera Telemetry, Audio/Storage status]",
+    "bottom_control_strip": "High-speed tactical switcher: Layout presets (1x1, 2x2 [4], 3x3 [9], 4x4 [16], 5x5 [25], 6x6 [36]), Pagination ('Page 1/2: Cams 1-16 of 28'), Bulk Snapshot All, Emergency Record All, Fullscreen Toggle, Network Bandwidth / FPS / Drop Rate Telemetry"
+  },
+  "key_modules_and_screens": [
+    {
+      "module_id": "security_lock",
+      "name": "Password Setup & Unlock Screen (Suraksha Pin)",
+      "description": "Industrial pin-code / master password modal and screen lock. Auto-locks after inactivity or manual 'Lock Now' click. Default demo PIN preset '1234' with clear feedback and change password dialog in settings."
+    },
+    {
+      "module_id": "live_grid_matrix",
+      "name": "Live Multi-Camera Matrix (Mill Camera Grid)",
+      "description": "Supports 1, 4, 9, 16, 25, 36 camera grid views with smooth page flipping. Each camera tile includes simulated realistic CCTV feed with dynamic timestamp overlay (YYYY-MM-DD HH:mm:ss), Camera Name & Mill Zone (e.g. 'Gate 1 Entry', 'Packing Machine 2', 'Godown B Row 4'), Bitrate (e.g. 2048 Kbps), 25/30 FPS indicator, REC blinking dot, Snapshot icon button, Manual Record toggle button, PTZ quick-aim, Fullscreen single-tile expand, and Stream reconnection alert."
+    },
+    {
+      "module_id": "camera_sidebar_tree",
+      "name": "Mill Camera Navigator & Zone Filter",
+      "description": "Organized by Mill Zones (Main Gate, Boiler Section, Weaving Hall, Raw Material Warehouse, Packaging, Office & Cash Counter). Search bar by Camera Name/IP, status filter (Online 24 / Offline 2 / Recording 12), and drag-and-drop or click to assign to tile."
+    },
+    {
+      "module_id": "add_camera_modal",
+      "name": "Naya Camera Jodein (3-in-1 Dialog)",
+      "description": "Tab 1: Popular Brand Presets (Hikvision, CP Plus, Dahua, Uniview, TP-Link Tapo) with auto-built RTSP URL builder. Tab 2: Manual RTSP / ONVIF URL Entry (rtsp://admin:pass@ip:554/ch1/main). Tab 3: DVR/NVR Bulk Channel Importer (Single IP + select Channels 1-16 / 1-32 at once)."
+    },
+    {
+      "module_id": "network_discovery_radar",
+      "name": "LAN Auto-Discovery (Network Khoj - ONVIF/IP Scanner)",
+      "description": "Simulated live subnet IP range scanner (192.168.1.1 - 192.168.1.254). Shows progress bar, radar wave animation, detected vendor, MAC, open RTSP port 554/8000, and 'Select All & Add to Mill Grid' bulk action."
+    },
+    {
+      "module_id": "recordings_and_playback",
+      "name": "Recordings Khojein aur Playback",
+      "description": "Timeline scrubber with red/green event markers (Motion, Continuous, Manual), date picker, camera selector, speed controls (0.5x, 1x, 2x, 4x, 8x), snapshot download, and export clip functionality."
+    },
+    {
+      "module_id": "settings_storage",
+      "name": "Mill Settings & Storage Management",
+      "description": "Configure storage path ('D:\\MillCCTV_Recordings'), Total Drive Capacity visual bar (e.g. 1.8 TB / 4.0 TB used), Auto-Overwrite old recordings (FIFO toggle), Password management, and Export Configuration backup."
+    }
+  ],
+  "curated_mill_cameras": [
+    {
+      "id": "cam-01",
+      "name": "Gate No 1 - Main Entry & Truck Scale",
+      "zone": "Entry / Exit",
+      "ip": "192.168.1.101",
+      "port": 554,
+      "brand": "CP Plus",
+      "fps": 30,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.unsplash.com/photo-1496368077930-c1e31b4e5b44?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-02",
+      "name": "Shed A - Weaving Loom Section 1",
+      "zone": "Manufacturing Floor",
+      "ip": "192.168.1.102",
+      "port": 554,
+      "brand": "Hikvision",
+      "fps": 25,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.unsplash.com/photo-1610891015188-5369212db097?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "2K Super HD"
+    },
+    {
+      "id": "cam-03",
+      "name": "Godown Central - Raw Cotton Bales",
+      "zone": "Warehouse",
+      "ip": "192.168.1.103",
+      "port": 554,
+      "brand": "Dahua",
+      "fps": 25,
+      "status": "online",
+      "isRecording": false,
+      "image_url": "https://images.unsplash.com/photo-1553413077-190dd305871c?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-04",
+      "name": "Boiler Unit & Steam Turbine Room",
+      "zone": "Heavy Machinery",
+      "ip": "192.168.1.104",
+      "port": 554,
+      "brand": "CP Plus",
+      "fps": 30,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.unsplash.com/photo-1717386255773-1e3037c81788?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-05",
+      "name": "Packaging Line & Final Stamping",
+      "zone": "Packaging",
+      "ip": "192.168.1.105",
+      "port": 554,
+      "brand": "Uniview",
+      "fps": 30,
+      "status": "online",
+      "isRecording": false,
+      "image_url": "https://images.unsplash.com/photo-1581091212991-8891c7d4bd9b?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "4K Ultra HD"
+    },
+    {
+      "id": "cam-06",
+      "name": "Godown B - High Rack Storage",
+      "zone": "Warehouse",
+      "ip": "192.168.1.106",
+      "port": 554,
+      "brand": "Hikvision",
+      "fps": 25,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.unsplash.com/photo-1627309366653-2dedc084cdf1?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-07",
+      "name": "Worker Main Hall & Dispatch Path",
+      "zone": "Internal Passage",
+      "ip": "192.168.1.107",
+      "port": 554,
+      "brand": "TP-Link Tapo",
+      "fps": 25,
+      "status": "online",
+      "isRecording": false,
+      "image_url": "https://images.unsplash.com/photo-1586528116022-aeda1613c63d?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-08",
+      "name": "Mill Perimeter - Back Gate Boundary",
+      "zone": "Perimeter",
+      "ip": "192.168.1.108",
+      "port": 554,
+      "brand": "Dahua",
+      "fps": 20,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.unsplash.com/photo-1618482914248-29272d021005?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "2K Super HD"
+    },
+    {
+      "id": "cam-09",
+      "name": "Machine Assembly Robot Bay",
+      "zone": "Heavy Machinery",
+      "ip": "192.168.1.109",
+      "port": 554,
+      "brand": "CP Plus",
+      "fps": 30,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.unsplash.com/photo-1647427060118-4911c9821b82?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "4K Ultra HD"
+    },
+    {
+      "id": "cam-10",
+      "name": "Godown West - Finished Goods Inventory",
+      "zone": "Warehouse",
+      "ip": "192.168.1.110",
+      "port": 554,
+      "brand": "Hikvision",
+      "fps": 25,
+      "status": "online",
+      "isRecording": false,
+      "image_url": "https://images.unsplash.com/photo-1684695749267-233af13276d0?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-11",
+      "name": "Staff Attendance & Biometric Area",
+      "zone": "Office & Entry",
+      "ip": "192.168.1.111",
+      "port": 554,
+      "brand": "CP Plus",
+      "fps": 25,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.pexels.com/photos/11765539/pexels-photo-11765539.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-12",
+      "name": "External Yard & Coal Unloading Dump",
+      "zone": "Outdoor Yard",
+      "ip": "192.168.1.112",
+      "port": 554,
+      "brand": "Uniview",
+      "fps": 25,
+      "status": "online",
+      "isRecording": false,
+      "image_url": "https://images.pexels.com/photos/5115940/pexels-photo-5115940.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "resolution": "2K Super HD"
+    },
+    {
+      "id": "cam-13",
+      "name": "Workshop & Machine Maintenance Lathe",
+      "zone": "Maintenance",
+      "ip": "192.168.1.113",
+      "port": 554,
+      "brand": "Dahua",
+      "fps": 25,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.pexels.com/photos/34718922/pexels-photo-34718922.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-14",
+      "name": "Transformer Substation & Power Panel",
+      "zone": "Electrical Yard",
+      "ip": "192.168.1.114",
+      "port": 554,
+      "brand": "Hikvision",
+      "fps": 20,
+      "status": "online",
+      "isRecording": false,
+      "image_url": "https://images.unsplash.com/photo-1557597774-9d273605dfa9?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-15",
+      "name": "Loading Bay 2 - Cotton Bales Loading",
+      "zone": "Dispatch",
+      "ip": "192.168.1.115",
+      "port": 554,
+      "brand": "CP Plus",
+      "fps": 30,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.pexels.com/photos/29192177/pexels-photo-29192177.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "resolution": "1080p Full HD"
+    },
+    {
+      "id": "cam-16",
+      "name": "Accounts & Cash Safe Room",
+      "zone": "Admin Office",
+      "ip": "192.168.1.116",
+      "port": 554,
+      "brand": "Hikvision",
+      "fps": 30,
+      "status": "online",
+      "isRecording": true,
+      "image_url": "https://images.unsplash.com/photo-1528312635006-8ea0bc49ec63?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "resolution": "4K Ultra HD"
+    }
+  ],
+  "ui_components_to_build": {
+    "header": "MillTopBar.js - Includes Mill title, Quick Lock button with lock icon, live recording summary badge, Storage remaining indicator, Current Time with seconds ticker, layout selector, and add camera CTA.",
+    "camera_grid": "CameraGridMatrix.js - Responsive grid with 1, 4, 9, 16, 25, 36 cells. Sub-cell component CameraTile.js with live canvas/image render, high-contrast OSD watermark (CAM NAME | IST TIME | CH-XX), bottom hover action dock (Snapshot, Record, PTZ, Fullscreen, Mute), and offline reconnection simulation.",
+    "sidebar": "MillCameraSidebar.js - Collapsible zone accordion with status badges (e.g. 'Warehouse [4/4]', 'Production Floor [6/6]'), quick search input, and add camera button.",
+    "network_discovery": "NetworkDiscoveryModal.js - Auto scanner with animated sonar radar graphic, IP list table with checkbox selection, vendor detection badge, and 'Batch Add 16 Cameras' button.",
+    "add_camera_wizard": "AddCameraDialog.js - Tabs for CP Plus / Hikvision / Dahua / RTSP URL / NVR Bulk (32 Ch). Auto fills format templates.",
+    "recordings_browser": "RecordingsStudio.js - Interactive playback scrubber, timeline with motion event blocks, date filter, speed multiplier, and instant snapshot downloader.",
+    "settings_panel": "SettingsModal.js - Storage directory picker, Max Storage GB slider, Overwrite FIFO toggle, Master Lock password change, and Hinglish audio alarm toggle.",
+    "lock_screen": "LockScreenOverlay.js - Security passcode prompt with quick numeric keypad, show/hide password toggle, and 'Factory Guard Unlocked' confirmation."
+  },
+  "testing_attributes": {
+    "rule": "MANDATORY data-testid on every interactive button, tab, input, camera tile, and control element",
+    "examples": [
+      "data-testid='app-lock-button'",
+      "data-testid='unlock-pin-input'",
+      "data-testid='unlock-submit-button'",
+      "data-testid='layout-grid-1'",
+      "data-testid='layout-grid-4'",
+      "data-testid='layout-grid-9'",
+      "data-testid='layout-grid-16'",
+      "data-testid='layout-grid-25'",
+      "data-testid='layout-grid-36'",
+      "data-testid='add-camera-trigger'",
+      "data-testid='network-scan-trigger'",
+      "data-testid='camera-tile-cam-01'",
+      "data-testid='camera-snapshot-cam-01'",
+      "data-testid='camera-record-toggle-cam-01'",
+      "data-testid='camera-fullscreen-cam-01'",
+      "data-testid='recordings-tab-button'",
+      "data-testid='settings-tab-button'",
+      "data-testid='live-tab-button'",
+      "data-testid='bulk-snapshot-all-button'",
+      "data-testid='emergency-record-all-button'"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Build the complete desktop CCTV VMS for a factory/mill in Hinglish with deep tactical polish.",
+    "Default to 20+ pre-seeded cameras representing realistic Indian mill zones (Gate, Warehouse, Weaving, Boiler, Dispatch, Cash Room).",
+    "Ensure 1x1, 2x2 (4), 3x3 (9), 4x4 (16), 5x5 (25), and 6x6 (36) layouts work seamlessly with pagination controls for 17-32 cameras.",
+    "Implement simulated real-time CCTV video canvas with live moving timecode (HH:mm:ss.SSS), camera name, and subtle motion grain.",
+    "Provide instant snapshot feature that actually saves to a visible 'Recent Snapshots' gallery and triggers Sonner toast with download option.",
+    "Provide recording toggle with blinking red REC badge and entry into the 'Recordings' playback tab.",
+    "Implement Network Auto-Discover modal with realistic scanning progress (IPs 192.168.1.1 to 192.168.1.254), finding Hikvision/CP Plus/Dahua devices with 1-click batch add.",
+    "Provide Password Lock / Unlock overlay with demo PIN '1234' and lock button in the top bar.",
+    "Provide Settings modal to configure drive folder, storage quota, FIFO auto-delete, and change PIN.",
+    "Strictly follow high contrast dark mode colors (#0B0E14, #111620, #161D2A) with zero transparent background over images or dropdowns."
+  ]
+}

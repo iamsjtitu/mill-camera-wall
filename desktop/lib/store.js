@@ -1,0 +1,127 @@
+const fs = require("fs");
+const crypto = require("crypto");
+const { BRANDS, ALLOWED_URL, buildUrl } = require("./rtsp");
+
+const hash = (password, salt) => crypto.scryptSync(password, salt, 32).toString("hex");
+const maskUrl = (url = "") => url.replace(/\/\/[^/]*@/, "//***@").replace(/password=[^&]*/i, "password=***");
+const HOST = /^[a-zA-Z0-9.-]+$/;
+
+function createStore({ file, defaultFolder, encrypt, decrypt }) {
+  const data = { auth: null, cameras: [], settings: { millName: "Meri Mill", maxGB: 100, folder: defaultFolder } };
+  if (fs.existsSync(file)) {
+    try {
+      Object.assign(data, JSON.parse(fs.readFileSync(file, "utf8")));
+    } catch {
+      fs.copyFileSync(file, `${file}.bad`);
+    }
+  }
+
+  const persist = () => {
+    fs.writeFileSync(`${file}.tmp`, JSON.stringify(data, null, 2));
+    fs.renameSync(`${file}.tmp`, file);
+  };
+  const find = (id) => data.cameras.find((c) => c.id === id);
+  const secretOf = (cam) => (cam?.secret ? JSON.parse(decrypt(cam.secret)) : {});
+
+  const publicCamera = ({ secret, ...cam }) => {
+    const s = secretOf({ secret });
+    return { ...cam, hasPassword: !!s.password, mainUrlMasked: maskUrl(s.mainUrl), subUrlMasked: maskUrl(s.subUrl) };
+  };
+
+  // Validates form input; blank secret fields keep the saved value.
+  function prepare(input) {
+    const old = find(input.id);
+    const prev = secretOf(old);
+    const brand = BRANDS.includes(input.brand) ? input.brand : "hikvision";
+    const secret = {
+      password: input.password || prev.password || "",
+      mainUrl: (input.mainUrl || prev.mainUrl || "").trim(),
+      subUrl: (input.subUrl || prev.subUrl || "").trim(),
+    };
+    const host = (input.host || "").trim();
+    if (brand === "manual") {
+      if (!ALLOWED_URL.test(secret.mainUrl)) throw new Error("Camera link rtsp:// ya http:// se shuru hona chahiye");
+      if (secret.subUrl && !ALLOWED_URL.test(secret.subUrl)) throw new Error("Sub stream link sahi nahi hai");
+    } else if (!HOST.test(host)) {
+      throw new Error("IP address sahi likhein (jaise 192.168.1.64)");
+    }
+    const cam = {
+      id: old?.id || `cam-${crypto.randomBytes(5).toString("hex")}`,
+      name: (input.name || "").trim() || `Camera ${data.cameras.length + 1}`,
+      zone: (input.zone || "").trim(),
+      brand,
+      host: brand === "manual" ? "" : host,
+      port: Number(input.port) || 554,
+      channel: Number(input.channel) || 1,
+      username: (input.username ?? old?.username ?? "").trim(),
+      record: old?.record || false,
+      rev: (old?.rev || 0) + 1,
+    };
+    return { cam, secret };
+  }
+
+  function saveCamera(input) {
+    const { cam, secret } = prepare(input);
+    const stored = { ...cam, secret: encrypt(JSON.stringify(secret)) };
+    const index = data.cameras.findIndex((c) => c.id === cam.id);
+    if (index >= 0) data.cameras[index] = stored;
+    else data.cameras.push(stored);
+    persist();
+    return publicCamera(stored);
+  }
+
+  return {
+    hasPassword: () => !!data.auth,
+    setPassword(password) {
+      if (!password || password.length < 4) throw new Error("Password kam se kam 4 akshar ka ho");
+      const salt = crypto.randomBytes(16).toString("hex");
+      data.auth = { salt, hash: hash(password, salt) };
+      persist();
+    },
+    checkPassword: (password) =>
+      !!data.auth && crypto.timingSafeEqual(
+        Buffer.from(hash(String(password), data.auth.salt), "hex"), Buffer.from(data.auth.hash, "hex")),
+    cameras: () => data.cameras.map(publicCamera),
+    saveCamera,
+    addCameras(list) {
+      const key = (c) => `${c.host}|${c.port || 554}|${c.channel || 1}`;
+      const existing = new Set(data.cameras.filter((c) => c.host).map(key));
+      let added = 0;
+      for (const item of list) {
+        if (existing.has(key(item))) continue;
+        saveCamera({ ...item, id: undefined });
+        existing.add(key(item));
+        added += 1;
+      }
+      return { added, skipped: list.length - added };
+    },
+    removeCamera(id) {
+      data.cameras = data.cameras.filter((c) => c.id !== id);
+      persist();
+    },
+    setRecord(id, on) {
+      const cam = find(id);
+      if (!cam) return;
+      cam.record = on;
+      persist();
+    },
+    url(id, quality) {
+      const cam = find(id);
+      if (!cam) throw new Error("Camera nahi mila");
+      return buildUrl(cam, secretOf(cam), quality);
+    },
+    draftUrl(input) {
+      const { cam, secret } = prepare(input);
+      return buildUrl(cam, secret, "main");
+    },
+    settings: () => ({ ...data.settings }),
+    saveSettings(patch) {
+      if (patch.millName !== undefined) data.settings.millName = String(patch.millName).trim().slice(0, 60);
+      if (patch.maxGB !== undefined) data.settings.maxGB = Math.max(1, Number(patch.maxGB) || 100);
+      if (patch.folder) data.settings.folder = patch.folder;
+      persist();
+    },
+  };
+}
+
+module.exports = { createStore };

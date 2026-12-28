@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Query
+from fastapi import FastAPI, APIRouter, Query, HTTPException
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -85,6 +86,23 @@ async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
     
     return status_checks
+
+WINDOWS_BUILD = ROOT_DIR.parent / "desktop" / "dist" / "MillCamera-Windows.zip"
+
+
+@api_router.get("/download/info")
+async def download_info():
+    available = WINDOWS_BUILD.is_file()
+    size = round(WINDOWS_BUILD.stat().st_size / 1024 / 1024) if available else 0
+    return {"available": available, "sizeMB": size}
+
+
+@api_router.get("/download/windows")
+async def download_windows():
+    if not WINDOWS_BUILD.is_file():
+        raise HTTPException(status_code=404, detail="Build not found")
+    return FileResponse(WINDOWS_BUILD, filename=WINDOWS_BUILD.name, media_type="application/zip")
+
 
 # Include the router in the main app
 app.include_router(api_router)

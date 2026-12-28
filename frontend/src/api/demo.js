@@ -1,0 +1,72 @@
+const img = (id) => `https://images.unsplash.com/photo-${id}?crop=entropy&cs=srgb&fm=jpg&q=60&w=640`;
+const IMAGES = ["1496368077930-c1e31b4e5b44", "1610891015188-5369212db097", "1553413077-190dd305871c",
+  "1581091212991-8891c7d4bd9b", "1627309366653-2dedc084cdf1", "1586528116022-aeda1613c63d",
+  "1557597774-9d273605dfa9", "1618482914248-29272d021005"].map(img);
+const NAMES = [["Main Gate", "Entry"], ["Loom Section 1", "Shed A"], ["Kapas Godown", "Godown"],
+  ["Packing Line", "Packing"], ["Godown B Rack", "Godown"], ["Dispatch Path", "Dispatch"],
+  ["Transformer Panel", "Bijli"], ["Peeche ka Gate", "Boundary"], ["Boiler Room", "Boiler"], ["Cash Room", "Office"]];
+
+let seq = 0;
+const make = (input) => {
+  seq += 1;
+  return {
+    id: `cam-${seq}`, brand: "hikvision", port: 554, channel: 1, username: "admin", record: false,
+    rev: 1, hasPassword: true, ...input, password: undefined, preview: IMAGES[seq % IMAGES.length],
+  };
+};
+
+let cameras = Array.from({ length: 20 }, (_, i) => make({
+  name: `${NAMES[i % 10][0]}${i >= 10 ? " 2" : ""}`, zone: NAMES[i % 10][1], host: `192.168.1.${101 + i}`, record: i % 6 === 0,
+}));
+let settings = { millName: "Demo Mill", maxGB: 500, folder: "D:\\MillCamera" };
+let password = "1234";
+let unlocked = true;
+const ok = async (v) => v;
+const windowsOnly = async () => {
+  throw new Error("Demo hai - ye sirf Windows software mein chalega");
+};
+
+export const demoApi = {
+  isDemo: true,
+  status: () => ok({ unlocked, hasPassword: true }),
+  setup: windowsOnly,
+  unlock: async (pw) => {
+    if (pw !== password) throw new Error("Password galat hai");
+    unlocked = true;
+  },
+  lock: async () => { unlocked = false; },
+  changePassword: async (oldPw, newPw) => {
+    if (oldPw !== password) throw new Error("Purana password galat hai");
+    if (newPw.length < 4) throw new Error("Password kam se kam 4 akshar ka ho");
+    password = newPw;
+  },
+  getState: () => ok({ cameras: [...cameras], settings: { ...settings } }),
+  saveCamera: async (input) => {
+    if (input.id) cameras = cameras.map((c) => (c.id === input.id ? { ...c, ...input, password: undefined } : c));
+    else cameras = [...cameras, make(input)];
+  },
+  addCameras: async (list) => {
+    const hosts = new Set(cameras.map((c) => `${c.host}|${c.channel}`));
+    const fresh = list.filter((c) => !hosts.has(`${c.host}|${c.channel || 1}`));
+    cameras = [...cameras, ...fresh.map(make)];
+    return { added: fresh.length, skipped: list.length - fresh.length };
+  },
+  removeCamera: async (id) => { cameras = cameras.filter((c) => c.id !== id); },
+  testCamera: windowsOnly,
+  scan: () => new Promise((resolve) => setTimeout(() => resolve([121, 122, 123, 124].map((n) => (
+    { ip: `192.168.1.${n}`, name: "Sample camera", brand: "hikvision", onvif: true }))), 1200)),
+  snapshot: windowsOnly,
+  setRecording: async (id, on) => {
+    cameras = cameras.map((c) => (id === "all" || c.id === id ? { ...c, record: on } : c));
+  },
+  listRecordings: () => ok(cameras.slice(0, 4).map((c, i) => ({
+    camId: c.id, camName: c.name, file: `demo-${i}.mp4`, size: (120 + i * 35) * 1024 ** 2,
+    date: new Date().toLocaleDateString("sv"), start: `${new Date().toLocaleDateString("sv")} 09:${i}0:00`,
+  }))),
+  showFile: windowsOnly,
+  openRecording: windowsOnly,
+  deleteRecording: windowsOnly,
+  saveSettings: async (patch) => { settings = { ...settings, ...patch }; },
+  pickFolder: windowsOnly,
+  openFolder: windowsOnly,
+};

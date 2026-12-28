@@ -83,3 +83,10 @@ android-sdk/
 
 # overlay black-box crash/user-report dumps — session data, never history
 **/.emergent/recordings/
+
+# Desktop app build output
+desktop/renderer/
+desktop/vendor/
+desktop/dist/
+desktop/dist/MillCamera-Windows.zip
+desktop/node_modules/electron/dist/electron
