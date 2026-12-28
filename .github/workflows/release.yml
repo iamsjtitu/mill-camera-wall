@@ -30,14 +30,26 @@ jobs:
           (cd desktop && yarn install --network-timeout 600000)
       - name: Build UI
         run: bash desktop/scripts/build-renderer.sh
-      - name: Build and publish installer
+      - name: Build installer
         working-directory: desktop
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p vendor && cp node_modules/ffmpeg-static/ffmpeg.exe vendor/ffmpeg.exe
           VERSION="$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')").${{ github.run_number }}"
-          yarn electron-builder --win nsis --x64 --publish always \
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          yarn electron-builder --win nsis --x64 --publish never \
             -c.extraMetadata.version="$VERSION" \
-            -c.publish.provider=github -c.publish.releaseType=release \
+            -c.publish.provider=github \
             -c.publish.owner="${{ github.repository_owner }}" -c.publish.repo="${{ github.event.repository.name }}"
+      - name: Publish release
+        working-directory: desktop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILES=("dist/MillCamera-Setup-$VERSION.exe" "dist/MillCamera-Setup-$VERSION.exe.blockmap" "dist/latest.yml")
+          # --target lets GitHub create the version tag on the pushed commit
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "${FILES[@]}" --clobber
+          else
+            gh release create "v$VERSION" "${FILES[@]}" --target "$GITHUB_SHA" \
+              --title "Mill Camera v$VERSION" --notes "Mill Camera v$VERSION" --latest
+          fi

@@ -43,3 +43,6 @@ Zoom photo: saves only the visible zoomed region at source resolution to Snapsho
 
 ## Iteration 7
 Photo stamp (name + date/time strip under every photo, rendered on canvas in renderer) and Photos tab (gallery, camera/date filter, viewer, delete). Electron Xvfb test passed (/tmp/e2e/t7.js).
+
+## Iteration 8
+User GitHub run #1 (iamsjtitu/mill-camera-wall) failed at publish: 422 "Published releases must have a valid tag". Workflow now builds with --publish never and publishes via `gh release create --target $GITHUB_SHA`. Repo returns 404 anonymously (private): in-app updates need it public (or a token/public-releases-repo solution).
