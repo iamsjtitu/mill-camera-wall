@@ -5,7 +5,7 @@ import { api } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export default function LockScreen({ isSetup, onUnlocked }) {
+export default function LockScreen({ isSetup, onUnlocked, onBack }) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,6 +40,9 @@ export default function LockScreen({ isSetup, onUnlocked }) {
         <Button type="submit" className="w-full" disabled={busy || !password} data-testid="lock-submit-button">
           {isSetup ? "Password banayein" : "Kholein"}
         </Button>
+        {onBack && (
+          <Button type="button" variant="ghost" className="w-full" onClick={onBack} data-testid="lock-back-button">Camera screen par wapas</Button>
+        )}
         {api.isDemo && <p className="font-mono text-xs text-amber-400" data-testid="lock-demo-hint">Demo password: 1234</p>}
       </form>
     </div>

@@ -7,7 +7,7 @@ const maskUrl = (url = "") => url.replace(/\/\/[^/]*@/, "//***@").replace(/passw
 const HOST = /^[a-zA-Z0-9.-]+$/;
 
 function createStore({ file, defaultFolder, encrypt, decrypt }) {
-  const data = { auth: null, cameras: [], settings: { millName: "Meri Mill", folder: defaultFolder } };
+  const data = { auth: null, cameras: [], settings: { millName: "Meri Mill", autoStart: false, folder: defaultFolder } };
   if (fs.existsSync(file)) {
     try {
       Object.assign(data, JSON.parse(fs.readFileSync(file, "utf8")));
@@ -127,6 +127,7 @@ function createStore({ file, defaultFolder, encrypt, decrypt }) {
     settings: () => ({ ...data.settings }),
     saveSettings(patch) {
       if (patch.millName !== undefined) data.settings.millName = String(patch.millName).trim().slice(0, 60);
+      if (patch.autoStart !== undefined) data.settings.autoStart = !!patch.autoStart;
       if (patch.folder) data.settings.folder = patch.folder;
       persist();
     },

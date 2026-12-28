@@ -10,7 +10,7 @@ import { useEscape } from "./useEscape";
 
 const savedLayout = () => Number(localStorage.getItem("layout")) || 16;
 
-export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act }) {
+export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act, readOnly }) {
   const [layout, setLayout] = useState(savedLayout);
   const [page, setPage] = useState(0);
   const [savedArea, setArea] = useState(() => localStorage.getItem("area") || "");
@@ -33,6 +33,10 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
   useEffect(() => localStorage.setItem("area", savedArea), [savedArea]);
   useEscape(!!focusId, () => onFocus(null));
 
+  if (!cameras.length && readOnly) {
+    return <p className="p-10 text-muted-foreground">Abhi koi camera nahi juda hai. Password dalkar camera jodein.</p>;
+  }
+
   if (!cameras.length) {
     return (
       <div className="flex h-full flex-col items-start justify-center gap-4 px-6 sm:px-20" data-testid="empty-state">
@@ -52,17 +56,17 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
   return (
     <div className="flex h-full flex-col">
       <AreaBar areas={areas} cameras={cameras} active={area} onSelect={selectArea}
-        onCreate={() => setAreaEdit("")} onEdit={setAreaEdit} />
+        onCreate={readOnly ? undefined : () => setAreaEdit("")} onEdit={setAreaEdit} />
       <div className="min-h-0 flex-1 p-1">
         <div className="tile-grid" data-testid="camera-grid"
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
           {shown.map((cam) => (
             <CameraTile key={`${cam.id}-${cam.rev}`} camera={cam} single={columns === 1} focused={!!focused}
-              compact={columns >= 5} onToggleFocus={() => onFocus(focused ? null : cam.id)} onRename={setRenaming} act={act} />
+              compact={columns >= 5} onToggleFocus={() => onFocus(focused ? null : cam.id)} onRename={setRenaming} act={act} readOnly={readOnly} />
           ))}
         </div>
       </div>
-      <GridControls layout={layout} page={current} pages={pages} focused={!!focused} shown={shown} onPage={setPage}
+      <GridControls readOnly={readOnly} layout={layout} page={current} pages={pages} focused={!!focused} shown={shown} onPage={setPage}
         onLayout={(n) => { setLayout(n); setPage(0); onFocus(null); }} onBack={() => onFocus(null)} />
       {areaEdit !== null && <AreaDialog area={areaEdit} cameras={cameras} onSaved={setArea} onClose={() => setAreaEdit(null)} act={act} />}
       {renaming && <NameDialog camera={renaming} areas={areas} onClose={() => setRenaming(null)} act={act} />}

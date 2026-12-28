@@ -12,14 +12,16 @@ export default function AreaBar({ areas, cameras, active, onSelect, onCreate, on
     <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b bg-card px-3 py-1.5" data-testid="area-bar">
       {tab("", "Saare camera", cameras.length, "area-tab-all")}
       {areas.map((a) => tab(a, a, cameras.filter((c) => c.zone === a).length, `area-tab-${a}`))}
-      {active && (
+      {active && onCreate && (
         <Button size="sm" variant="ghost" className="h-8 shrink-0" onClick={() => onEdit(active)} data-testid="area-edit-button">
           <Pencil className="mr-1.5 h-3.5 w-3.5" /> Badlein
         </Button>
       )}
-      <Button size="sm" variant="ghost" className="h-8 shrink-0 text-primary" onClick={onCreate} data-testid="area-create-button">
-        <Plus className="mr-1.5 h-3.5 w-3.5" /> Area screen banayein
-      </Button>
+      {onCreate && (
+        <Button size="sm" variant="ghost" className="h-8 shrink-0 text-primary" onClick={onCreate} data-testid="area-create-button">
+          <Plus className="mr-1.5 h-3.5 w-3.5" /> Area screen banayein
+        </Button>
+      )}
     </div>
   );
 }

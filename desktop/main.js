@@ -17,6 +17,7 @@ let clips;
 let win;
 let updater;
 let unlocked = false;
+let viewOnly = false;
 let installingUpdate = false;
 
 function initStore() {
@@ -42,10 +43,10 @@ const stopStreams = () => {
   streams.clear();
 };
 
-function handle(channel, fn, { open = false } = {}) {
+function handle(channel, fn, { open = false, view = false } = {}) {
   ipcMain.handle(channel, async (_event, ...args) => {
     try {
-      if (!open && !unlocked) throw new Error("Software lock hai");
+      if (!open && !unlocked && !(view && viewOnly)) throw new Error("Software lock hai");
       return { ok: true, data: await fn(...args) };
     } catch (e) {
       return { ok: false, error: e.message };
@@ -90,7 +91,7 @@ async function addNvr({ prefix, ...common }) {
 
 function registerAuth() {
   const open = { open: true };
-  handle("auth:status", () => ({ unlocked, hasPassword: store.hasPassword() }), open);
+  handle("auth:status", () => ({ unlocked, viewOnly, hasPassword: store.hasPassword() }), open);
   handle("auth:setup", (pw) => {
     if (store.hasPassword()) throw new Error("Password pehle se set hai");
     store.setPassword(pw);
@@ -102,9 +103,11 @@ function registerAuth() {
       throw new Error("Password galat hai");
     }
     unlocked = true;
+    viewOnly = false;
   }, open);
   handle("auth:lock", () => {
     unlocked = false;
+    viewOnly = false;
     stopStreams();
   }, open);
   handle("auth:change", (oldPw, newPw) => {
@@ -117,7 +120,7 @@ function registerCameras() {
   handle("state:get", () => ({
     settings: store.settings(),
     cameras: store.cameras().map((c) => ({ ...c, recordingSince: clips.since(c.id) })),
-  }));
+  }), { view: true });
   handle("camera:save", (input) => store.saveCamera(input));
   handle("camera:swap", (a, b) => store.swapCameras(a, b));
   handle("camera:labels", (list) => store.setLabels(list));
@@ -137,11 +140,15 @@ function registerCameras() {
       transcode: !!opts.transcode,
       onMessage: (msg) => !win.isDestroyed() && win.webContents.send(`stream:${streamId}`, msg),
     }));
-  });
+  }, { view: true });
   handle("stream:stop", (streamId) => {
     streams.get(streamId)?.();
     streams.delete(streamId);
   }, { open: true });
+}
+
+function applyAutoStart() {
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!store.settings().autoStart, args: ["--autostart"] });
 }
 
 function registerFiles() {
@@ -152,7 +159,10 @@ function registerFiles() {
   handle("file:show", (file) => shell.showItemInFolder(path.normalize(file)));
   handle("recordings:open", (file) => shell.openPath(insideFolder(file)));
   handle("recordings:delete", (file) => fs.unlinkSync(insideFolder(file)));
-  handle("settings:save", (patch) => store.saveSettings({ millName: patch.millName }));
+  handle("settings:save", (patch) => {
+    store.saveSettings({ millName: patch.millName, autoStart: patch.autoStart });
+    applyAutoStart();
+  });
   handle("settings:pickFolder", async () => {
     const result = await dialog.showOpenDialog(win, { properties: ["openDirectory", "createDirectory"] });
     if (result.canceled) return null;
@@ -219,6 +229,8 @@ else {
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
     initStore();
+    viewOnly = process.argv.includes("--autostart") && !!store.settings().autoStart && store.hasPassword();
+    applyAutoStart();
     registerAuth();
     registerCameras();
     registerFiles();

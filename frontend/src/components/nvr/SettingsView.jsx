@@ -26,7 +26,17 @@ export default function SettingsView({ settings, act }) {
           </div>
           <Button type="submit" data-testid="settings-save-button">Save karein</Button>
         </form>
-        <PasswordForm act={act} />
+        <div className="space-y-8">
+          <label className="flex items-start gap-3 border bg-card p-4">
+            <input type="checkbox" className="mt-1" checked={!!settings.autoStart} data-testid="settings-auto-start-checkbox"
+              onChange={(e) => act(() => api.saveSettings({ autoStart: e.target.checked }), "Settings save ho gayi")} />
+            <span className="text-sm">
+              Computer chalu hote hi software khule aur camera screen dikhe
+              <span className="block text-xs text-muted-foreground">Tab bina password sirf camera dekh sakte hain. Photo, clip aur settings ke liye password lagega.</span>
+            </span>
+          </label>
+          <PasswordForm act={act} />
+        </div>
       </div>
       <VersionPanel />
     </div>

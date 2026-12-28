@@ -20,7 +20,7 @@ const make = (input) => {
 let cameras = Array.from({ length: 20 }, (_, i) => make({
   name: `${NAMES[i % 10][0]}${i >= 10 ? " 2" : ""}`, zone: NAMES[i % 10][1], host: `192.168.1.${101 + i}`,
 }));
-let settings = { millName: "Demo Mill", folder: "D:\\MillCamera" };
+let settings = { millName: "Demo Mill", autoStart: false, folder: "D:\\MillCamera" };
 const clipListeners = new Set();
 let password = "1234";
 let unlocked = true;

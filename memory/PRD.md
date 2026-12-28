@@ -34,3 +34,6 @@ P1 tray/background recording idea is dropped (user does not want recording).
 
 ## Iteration 4
 Drag-and-drop camera order (swap; tiles and sidebar; persisted). Electron Xvfb test passed (/tmp/e2e/t4.js).
+
+## Iteration 5
+Auto start (Settings toggle, `--autostart` opens view-only camera screen without password; all other IPC needs password). Mouse-wheel digital zoom + pan in big view. Electron Xvfb test passed (/tmp/e2e/t5.js). Windows login-item registration not verified.
