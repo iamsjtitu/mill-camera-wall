@@ -2,6 +2,7 @@ const dgram = require("dgram");
 const net = require("net");
 const os = require("os");
 const crypto = require("crypto");
+const { detectBrand } = require("./detect");
 
 const localIps = () =>
   Object.values(os.networkInterfaces()).flat()
@@ -15,9 +16,9 @@ const probe = () => `<?xml version="1.0" encoding="UTF-8"?>
 
 function guessBrand(text) {
   if (/hikvision/i.test(text)) return "hikvision";
-  if (/dahua|cp.?plus/i.test(text)) return "dahua";
+  if (/dahua|cp(%20|.)?plus/i.test(text)) return "dahua";
   if (/uniview|\bunv\b/i.test(text)) return "uniview";
-  if (/tapo|tp-link/i.test(text)) return "tapo";
+  if (/vigi|tapo|tp-?link/i.test(text)) return "tapo";
   return "";
 }
 
@@ -72,6 +73,10 @@ async function discover() {
   const found = new Map();
   const ips = localIps();
   await Promise.all(ips.flatMap((ip) => [onvif(ip, found, 3500), scanPorts(ip, found)]));
+  // what the camera says about itself beats the name in its discovery reply
+  await Promise.all([...found.values()].map(async (device) => {
+    device.brand = (await detectBrand(device.ip)) || device.brand;
+  }));
   const order = (ip) => ip.split(".").reduce((n, p) => n * 256 + Number(p), 0);
   return [...found.values()].sort((a, b) => order(a.ip) - order(b.ip));
 }

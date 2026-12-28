@@ -32,7 +32,7 @@ function createStore({ file, defaultFolder, encrypt, decrypt }) {
   function prepare(input) {
     const old = find(input.id);
     const prev = secretOf(old);
-    const brand = BRANDS.includes(input.brand) ? input.brand : "hikvision";
+    const brand = BRANDS.includes(input.brand) ? input.brand : "dahua";
     const secret = {
       password: input.password || prev.password || "",
       mainUrl: (input.mainUrl || prev.mainUrl || "").trim(),
@@ -82,17 +82,32 @@ function createStore({ file, defaultFolder, encrypt, decrypt }) {
         Buffer.from(hash(String(password), data.auth.salt), "hex"), Buffer.from(data.auth.hash, "hex")),
     cameras: () => data.cameras.map(publicCamera),
     saveCamera,
+    // Cameras already in the list get the new password and company instead of being skipped.
     addCameras(list) {
       const key = (c) => `${c.host}|${c.port || 554}|${c.channel || 1}`;
-      const existing = new Set(data.cameras.filter((c) => c.host).map(key));
+      const existing = new Map(data.cameras.filter((c) => c.host).map((c) => [key(c), c.id]));
       let added = 0;
+      let updated = 0;
       for (const item of list) {
-        if (existing.has(key(item))) continue;
-        saveCamera({ ...item, id: undefined });
-        existing.add(key(item));
+        const old = find(existing.get(key(item)));
+        if (old && !item.password) continue;
+        if (old) {
+          const { id, name, zone, host, port, channel } = old;
+          saveCamera({ id, name, zone, host, port, channel, brand: item.brand, username: item.username, password: item.password });
+          updated += 1;
+          continue;
+        }
+        existing.set(key(item), saveCamera({ ...item, id: undefined }).id);
         added += 1;
       }
-      return { added, skipped: list.length - added };
+      return { added, updated, skipped: list.length - added - updated };
+    },
+    setBrand(id, brand) {
+      const cam = find(id);
+      if (!cam || cam.brand === brand || !BRANDS.includes(brand)) return;
+      cam.brand = brand;
+      cam.rev = (cam.rev || 0) + 1;
+      persist();
     },
     removeCamera(id) {
       data.cameras = data.cameras.filter((c) => c.id !== id);

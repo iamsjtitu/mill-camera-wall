@@ -7,7 +7,8 @@ const { createStore } = require("./lib/store");
 const { runOnce } = require("./lib/ffmpeg");
 const { startStream } = require("./lib/stream");
 const { createClips, listMedia, mediaPath } = require("./lib/clips");
-const { discover, portOpen } = require("./lib/discovery");
+const { discover, portOpen, guessBrand } = require("./lib/discovery");
+const { detectBrand } = require("./lib/detect");
 const { findChannels } = require("./lib/nvr");
 const { createUpdater } = require("./lib/updater");
 const { createRemoteAccess, MIN_PASSWORD } = require("./lib/remoteAccess");
@@ -86,7 +87,26 @@ async function grabFrame(id) {
   }
 }
 
-async function addNvr({ prefix, ...common }) {
+// "auto" company: ask the camera, then go by its name, else CP Plus.
+async function resolveBrand(input) {
+  if (input.brand !== "auto") return input;
+  const brand = (await detectBrand(String(input.host || "").trim(), input.port)) || guessBrand(input.name || "") || "dahua";
+  return { ...input, brand };
+}
+
+// Corrects cameras that were saved under the wrong company.
+async function fixBrands() {
+  const seen = new Map();
+  for (const cam of store.cameras().filter((c) => c.host)) {
+    const at = `${cam.host}:${cam.port}`;
+    if (!seen.has(at)) seen.set(at, detectBrand(cam.host, cam.port));
+    const brand = await seen.get(at);
+    if (brand) store.setBrand(cam.id, brand);
+  }
+}
+
+async function addNvr({ prefix, ...input }) {
+  const common = await resolveBrand(input);
   const host = String(common.host || "").trim();
   const draft = (channel) => ({ ...common, host, channel });
   store.draftUrl(draft(1));
@@ -134,16 +154,17 @@ function registerCameras() {
     settings: store.settings(),
     cameras: store.cameras().map((c) => ({ ...c, recordingSince: clips.since(c.id) })),
   }), { view: true });
-  handle("camera:save", (input) => store.saveCamera(input));
+  handle("camera:save", async (input) => store.saveCamera(await resolveBrand(input)));
   handle("camera:swap", (a, b) => store.swapCameras(a, b));
   handle("camera:labels", (list) => store.setLabels(list));
-  handle("camera:addMany", (list) => store.addCameras(list));
+  handle("camera:addMany", async (list) => store.addCameras(await Promise.all(list.map(resolveBrand))));
   handle("camera:addNvr", addNvr);
   handle("camera:remove", (id) => {
     clips.stop(id);
     store.removeCamera(id);
   });
-  handle("camera:test", (input) => runOnce(ffmpeg, store.draftUrl(input), ["-frames:v", "1", "-f", "null", "-"]));
+  handle("camera:test", async (input) =>
+    runOnce(ffmpeg, store.draftUrl(await resolveBrand(input)), ["-frames:v", "1", "-f", "null", "-"]));
   handle("network:scan", () => discover());
   handle("stream:start", (streamId, camId, opts) => {
     const url = store.url(camId, opts.quality);
@@ -284,6 +305,7 @@ else {
     registerRemote();
     createWindow();
     registerUpdater();
+    fixBrands().catch(() => {});
     powerSaveBlocker.start("prevent-app-suspension");
   });
   app.on("window-all-closed", () => app.quit());

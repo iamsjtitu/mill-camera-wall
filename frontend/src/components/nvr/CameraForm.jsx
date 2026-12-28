@@ -6,7 +6,7 @@ import { BrandSelect, Field } from "./fields";
 export default function CameraForm({ camera, onClose, act }) {
   const isEdit = !!camera.id;
   const [form, setForm] = useState({
-    id: camera.id, name: camera.name || "", zone: camera.zone || "", brand: camera.brand || "hikvision",
+    id: camera.id, name: camera.name || "", zone: camera.zone || "", brand: camera.brand || "auto",
     host: camera.host || "", port: camera.port || 554, channel: camera.channel || 1,
     username: camera.username ?? "admin", password: "", mainUrl: "", subUrl: "",
   });

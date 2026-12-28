@@ -51,10 +51,12 @@ export const demoApi = {
     else cameras = [...cameras, make(input)];
   },
   addCameras: async (list) => {
-    const hosts = new Set(cameras.map((c) => `${c.host}|${c.channel}`));
-    const fresh = list.filter((c) => !hosts.has(`${c.host}|${c.channel || 1}`));
-    cameras = [...cameras, ...fresh.map(make)];
-    return { added: fresh.length, skipped: list.length - fresh.length };
+    const key = (c) => `${c.host}|${c.channel || 1}`;
+    const hosts = new Set(cameras.map(key));
+    const fresh = list.filter((c) => !hosts.has(key(c)));
+    const updated = list.filter((c) => hosts.has(key(c)) && c.password).length;
+    cameras = [...cameras, ...fresh.map((c) => make({ ...c, brand: c.brand === "auto" ? "dahua" : c.brand }))];
+    return { added: fresh.length, updated, skipped: list.length - fresh.length - updated };
   },
   addNvr: async ({ prefix, ...common }) => {
     await new Promise((r) => setTimeout(r, 1200));
@@ -62,8 +64,8 @@ export const demoApi = {
   },
   removeCamera: async (id) => { cameras = cameras.filter((c) => c.id !== id); },
   testCamera: windowsOnly,
-  scan: () => new Promise((resolve) => setTimeout(() => resolve([121, 122, 123, 124].map((n) => (
-    { ip: `192.168.1.${n}`, name: "Sample camera", brand: "hikvision", onvif: true }))), 1200)),
+  scan: () => new Promise((resolve) => setTimeout(() => resolve([119, 120, 121, 122, 123, 124].map((n) => (
+    { ip: `192.168.1.${n}`, name: "Sample camera", brand: n % 2 ? "tapo" : "dahua", onvif: true }))), 1200)),
   grabFrame: windowsOnly,
   savePhoto: windowsOnly,
   listPhotos: () => ok(photos ?? (photos = cameras.slice(0, 6).map((c, i) => ({

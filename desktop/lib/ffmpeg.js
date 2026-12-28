@@ -7,8 +7,8 @@ const inputArgs = (url) => [
 ];
 
 function explain(stderr) {
-  if (/401|unauthorized/i.test(stderr)) return "Username ya password galat hai";
-  if (/404|not found|454/i.test(stderr)) return "Stream nahi mili - brand ya channel check karein";
+  if (/401 unauthorized|unauthorized|returned 401/i.test(stderr)) return "Username ya password galat hai";
+  if (/404 not found|returned 404|454 session|stream not found/i.test(stderr)) return "Stream nahi mili - brand ya channel check karein";
   if (/timed out|refused|unreachable|no route|error number -(110|111|113|138)|error opening input/i.test(stderr)) {
     return "Camera se connection nahi ho raha - IP aur network check karein";
   }

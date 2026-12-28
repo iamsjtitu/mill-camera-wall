@@ -2,13 +2,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/api";
 import { Button } from "@/components/ui/button";
-import { BRANDS, BrandSelect, Field } from "./fields";
+import { addedText, BRANDS, BrandSelect, Field } from "./fields";
 
 const NVR_BRANDS = BRANDS.filter(([k]) => k !== "manual" && k !== "tapo");
-const addedText = (r) => `${r.added} camera jud gaye${r.skipped ? `, ${r.skipped} pehle se the` : ""}`;
 
 export default function NvrForm({ onClose, act }) {
-  const [form, setForm] = useState({ prefix: "Camera", brand: "hikvision", host: "", port: 554, username: "admin", password: "", from: 1, to: 16 });
+  const [form, setForm] = useState({ prefix: "Camera", brand: "auto", host: "", port: 554, username: "admin", password: "", from: 1, to: 16 });
   const [manual, setManual] = useState(false);
   const [busy, setBusy] = useState(false);
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));

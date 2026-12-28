@@ -4,10 +4,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const BRANDS = [
-  ["hikvision", "Hikvision"],
+  ["auto", "Apne aap pehchanein"],
   ["dahua", "CP Plus / Dahua"],
+  ["tapo", "TP-Link VIGI / Tapo"],
+  ["hikvision", "Hikvision"],
   ["uniview", "Uniview"],
-  ["tapo", "TP-Link Tapo"],
   ["xmeye", "XMeye (aam DVR)"],
   ["manual", "Manual RTSP link"],
 ];
@@ -42,3 +43,9 @@ export const BrandSelect = ({ value, onChange, testId, brands = BRANDS }) => (
     </select>
   </div>
 );
+
+export const addedText = ({ added, updated = 0, skipped = 0 }) => [
+  `${added} camera jud gaye`,
+  updated && `${updated} ka password update hua`,
+  skipped && `${skipped} pehle se the`,
+].filter(Boolean).join(", ");
