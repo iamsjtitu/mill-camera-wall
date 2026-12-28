@@ -13,6 +13,8 @@ Windows Firewall pooche to "Private network" par Allow karein.
 Photo: Videos\MillCamera\Snapshots, Clip: Videos\MillCamera\Clips (Settings se folder badal sakte hain).
 Record button dabayein, dobara dabayein to clip save ho jaati hai (zyada se zyada 30 minute).
 Apne aap recording nahi hoti.
+Cross (X) dabane par software band nahi hota, ghadi ke paas wale icon mein chala jata hai.
+Band karne ke liye us icon par right-click > Exit.
 Internet se dekhna: Settings > "Internet se dekhein". Cloudflare domain aur tunnel token chahiye.
 Software khula aur computer chalu rehna zaroori hai. Bahar se sirf camera dekh sakte hain.
 Har photo ke niche camera ka naam, tareekh aur samay likha aata hai. "Photos" tab mein saari photo dikhti hain.

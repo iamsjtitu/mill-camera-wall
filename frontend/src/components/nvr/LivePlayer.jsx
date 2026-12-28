@@ -15,6 +15,7 @@ export default function LivePlayer({ cameraId, quality }) {
       video: videoRef.current,
       start: (onMessage) => api.startStream(cameraId, { quality, transcode }, onMessage),
       onPlaying: () => setStatus({ state: "playing", message: "" }),
+      onBlocked: () => setStatus({ state: "blocked", message: "" }),
       onUnsupported: () => (transcode
         ? setStatus({ state: "error", message: "Is camera ka video format nahi chal raha" })
         : setTranscode(true)),
@@ -36,9 +37,12 @@ export default function LivePlayer({ cameraId, quality }) {
       {status.state !== "playing" && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-2 text-center font-mono text-[11px]"
           data-testid={`stream-status-${cameraId}`}>
-          {status.state === "error"
-            ? <span className="text-amber-400">{status.message}<br />Dobara koshish ho rahi hai...</span>
-            : <span className="text-muted-foreground">Jud raha hai...</span>}
+          {status.state === "error" && <span className="text-amber-400">{status.message}<br />Dobara koshish ho rahi hai...</span>}
+          {status.state === "connecting" && <span className="text-muted-foreground">Jud raha hai...</span>}
+          {status.state === "blocked" && (
+            <button className="bg-primary px-3 py-2 text-black" data-testid={`stream-tap-play-${cameraId}`}
+              onClick={(e) => { e.stopPropagation(); videoRef.current.play(); }}>Video chalane ke liye tap karein</button>
+          )}
         </div>
       )}
     </div>

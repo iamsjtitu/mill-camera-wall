@@ -1,11 +1,12 @@
-const { app, BrowserWindow, ipcMain, Menu, safeStorage, shell, dialog, powerSaveBlocker } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, Tray, safeStorage, shell, dialog, powerSaveBlocker } = require("electron");
 const fs = require("fs");
 const crypto = require("crypto");
 const path = require("path");
 const { pathToFileURL } = require("url");
 const { createStore } = require("./lib/store");
 const { runOnce } = require("./lib/ffmpeg");
-const { startStream } = require("./lib/stream");
+const { startStream, startWebStream } = require("./lib/stream");
+const { createTray } = require("./lib/tray");
 const { createClips, listMedia, mediaPath } = require("./lib/clips");
 const { discover, portOpen, guessBrand } = require("./lib/discovery");
 const { detectBrand } = require("./lib/detect");
@@ -23,6 +24,8 @@ let remote;
 let unlocked = false;
 let viewOnly = false;
 let installingUpdate = false;
+let tray;
+let quitting = false;
 
 function initStore() {
   const secure = safeStorage.isEncryptionAvailable();
@@ -234,7 +237,7 @@ function registerRemote() {
         cameras: store.cameras().map(({ id, name, zone, rev }) => ({ id, name, zone, rev })),
       }),
       startStream: (camId, { quality, transcode }, onMessage) =>
-        startStream({ ffmpeg, url: store.url(camId, quality), transcode, onMessage }),
+        startWebStream({ ffmpeg, url: store.url(camId, quality), transcode, onMessage }),
     },
   });
   handle("remote:status", () => remote.status());
@@ -279,21 +282,28 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   win.webContents.on("did-start-loading", stopStreams);
+  // the cross button only hides the window; Exit in the tray menu closes the software
   win.on("close", (e) => {
-    if (installingUpdate || !clips.count()) return;
-    // save the running clip first, then close
+    if (quitting || installingUpdate) return;
     e.preventDefault();
-    clips.stopAll().then(() => win.close());
+    win.hide();
+    tray.hint();
   });
+  win.on("query-session-end", () => (quitting = true));
+  win.on("session-end", () => (quitting = true));
   win.loadFile(path.join(__dirname, "renderer", "index.html"));
+}
+
+function showWindow() {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on("second-instance", () => {
-    if (win?.isMinimized()) win.restore();
-    win?.focus();
-  });
+  app.on("second-instance", showWindow);
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
     initStore();
@@ -304,14 +314,22 @@ else {
     registerFiles();
     registerRemote();
     createWindow();
+    tray = createTray({ Tray, Menu, icon: path.join(__dirname, "tray.png"), show: showWindow, exit: () => app.quit() });
     registerUpdater();
     fixBrands().catch(() => {});
     powerSaveBlocker.start("prevent-app-suspension");
   });
   app.on("window-all-closed", () => app.quit());
-  app.on("before-quit", () => {
+  app.on("before-quit", (e) => {
+    // save a running clip before the software closes
+    if (!installingUpdate && clips?.count()) {
+      e.preventDefault();
+      clips.stopAll().then(() => app.quit());
+      return;
+    }
+    quitting = true;
     stopStreams();
-    clips?.stopAll();
     remote?.stop();
+    tray?.destroy();
   });
 }

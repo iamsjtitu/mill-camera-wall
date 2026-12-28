@@ -1,5 +1,7 @@
 // Feeds fragmented MP4 chunks into a <video> and keeps playback close to live.
-export function attachStream({ video, start, onPlaying, onUnsupported, onError }) {
+const STALL_MS = 25000;
+
+export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported, onError }) {
   // iPhone Safari only has ManagedMediaSource
   const Source = window.ManagedMediaSource || window.MediaSource;
   if (!Source) {
@@ -13,6 +15,30 @@ export function attachStream({ video, start, onPlaying, onUnsupported, onError }
   let buffer = null;
   let stop = null;
   let closed = false;
+  let watchdog = null;
+  let received = false;
+  let blocked = false;
+
+  // some browsers ignore autoplay, so ask for playback and offer a tap when refused
+  const play = () => {
+    video.muted = true;
+    video.play()?.catch((e) => {
+      if (closed || e.name !== "NotAllowedError") return;
+      blocked = true;
+      onBlocked();
+    });
+  };
+  // never leave the tile on "connecting" forever
+  const stalled = () => {
+    if (closed || blocked || document.hidden) return;
+    if (received) onUnsupported();
+    else onError("Camera se video data nahi aa raha");
+  };
+  const playing = () => {
+    clearTimeout(watchdog);
+    blocked = false;
+    onPlaying();
+  };
 
   const pump = () => {
     if (closed || !buffer || buffer.updating || !queue.length) return;
@@ -24,6 +50,7 @@ export function attachStream({ video, start, onPlaying, onUnsupported, onError }
   };
 
   const onUpdate = () => {
+    if (video.paused && !blocked && !document.hidden) play();
     const ranges = buffer.buffered;
     if (closed || !ranges.length) return pump();
     const from = ranges.start(0);
@@ -41,18 +68,24 @@ export function attachStream({ video, start, onPlaying, onUnsupported, onError }
       buffer = media.addSourceBuffer(msg.mime);
       buffer.addEventListener("updateend", onUpdate);
     }
+    received = true;
     queue.push(msg.chunk);
     return pump();
   };
 
-  video.addEventListener("playing", onPlaying);
-  media.addEventListener("sourceopen", () => { if (!closed) stop = start(onMessage); }, { once: true });
+  video.addEventListener("playing", playing);
+  media.addEventListener("sourceopen", () => {
+    if (closed) return;
+    stop = start(onMessage);
+    watchdog = setTimeout(stalled, STALL_MS);
+  }, { once: true });
   video.src = url;
 
   return () => {
     closed = true;
+    clearTimeout(watchdog);
     stop?.();
-    video.removeEventListener("playing", onPlaying);
+    video.removeEventListener("playing", playing);
     video.removeAttribute("src");
     video.load();
     URL.revokeObjectURL(url);

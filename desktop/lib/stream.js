@@ -33,8 +33,11 @@ function codecFromMoov(moov) {
 const TRANSCODE = ["-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
   "-pix_fmt", "yuv420p", "-g", "25", "-vf", "scale='min(1280,iw)':-2"];
 
-function startStream({ ffmpeg, url, transcode, onMessage }) {
-  const args = [...inputArgs(url), "-an", ...(transcode ? TRANSCODE : ["-c:v", "copy"]),
+// keeps converted internet streams small enough for the mill's upload speed
+const WEB_LIMIT = ["-maxrate", "1500k", "-bufsize", "3000k"];
+
+function startStream({ ffmpeg, url, transcode, web, onMessage }) {
+  const args = [...inputArgs(url), "-an", ...(transcode ? [...TRANSCODE, ...(web ? WEB_LIMIT : [])] : ["-c:v", "copy"]),
     "-f", "mp4", "-movflags", "frag_keyframe+empty_moov+default_base_moof",
     "-frag_duration", "500000", "pipe:1"];
   const proc = spawn(ffmpeg, args, { windowsHide: true });
@@ -61,4 +64,19 @@ function startStream({ ffmpeg, url, transcode, onMessage }) {
   };
 }
 
-module.exports = { startStream, detectMime };
+// Many browsers cannot play H.265, so those cameras are converted to H.264 before sending.
+function startWebStream(options, start = startStream) {
+  let stop = () => {};
+  const forward = (msg) => {
+    if (msg.type === "init" && !msg.mime.includes("avc1")) {
+      stop();
+      stop = start({ ...options, web: true, transcode: true });
+      return;
+    }
+    options.onMessage(msg);
+  };
+  stop = start({ ...options, web: true, onMessage: options.transcode ? options.onMessage : forward });
+  return () => stop();
+}
+
+module.exports = { startStream, startWebStream, detectMime };
