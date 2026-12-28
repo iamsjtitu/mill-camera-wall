@@ -54,3 +54,6 @@ Not verified: real Cloudflare account/domain, iPhone Safari, Windows. Cloudflare
 
 ## Iteration 10 (user bug: CP Plus/VIGI mill, bulk add showed wrong password)
 Company auto-detected from RTSP realm (`lib/detect.js`), "auto" default in forms, saved wrong brands fixed on app start, re-adding existing cameras updates password/company, fixed false "password galat" from hex addresses. Electron test /tmp/e2e/t9.js passed. User cameras: CPPLUS + TP-Link VIGI at 192.168.31.x.
+
+## Iteration 11
+User domain camera.9x.design (tunnel "camera"). Close (X) now hides to tray (`lib/tray.js`, tray.png), Exit via tray menu; before-quit saves clips. Remote browsers always get H.264 (`startWebStream`, H.265 transcoded, 1.5 Mbps cap), explicit play() with tap fallback, 25s stall watchdog. User report: browser stuck "jud raha hai" (browser/device unknown, not reproduced exactly). Test /tmp/e2e/t10.js passed (bash run10.sh).
