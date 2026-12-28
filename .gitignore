@@ -90,3 +90,9 @@ desktop/vendor/
 desktop/dist/
 desktop/dist/MillCamera-Windows.zip
 desktop/node_modules/electron/dist/electron
+.env
+.env.*
+*.env
+credentials.json
+*.key
+.credentials
