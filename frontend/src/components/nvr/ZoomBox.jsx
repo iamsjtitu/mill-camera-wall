@@ -46,13 +46,13 @@ export default function ZoomBox({ enabled, camId, onPhoto, children }) {
 
   return (
     <>
-      <div ref={frame} className={`h-full w-full ${view.scale > 1 ? "cursor-grab active:cursor-grabbing" : ""}`} data-testid={`zoom-area-${camId}`}
+      <div ref={frame} className={`h-full w-full ${view.scale > 1 ? "cursor-grab active:cursor-grabbing" : ""}`} data-testid={`zoom-area-${camId}`} data-zoomed={view.scale > 1 ? "" : undefined}
         onWheel={zoom} onPointerDown={grab} onPointerMove={pan} onPointerUp={release} onPointerCancel={release}>
         <div className="h-full w-full origin-top-left select-none" data-testid={`zoom-content-${camId}`}
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>{children}</div>
       </div>
       {enabled && (
-        <div className="absolute right-1 top-1 flex items-center gap-2 bg-black/70 px-2 py-1 font-mono text-[11px] text-white">
+        <div className={`absolute right-1 top-1 flex items-center gap-2 bg-black/70 px-2 py-1 font-mono text-[11px] text-white ${view.scale > 1 ? "" : "[@media(pointer:coarse)]:hidden"}`}>
           <span data-testid="zoom-level">{view.scale > 1 ? `Zoom ${view.scale.toFixed(1)}x` : "Mouse wheel se zoom"}</span>
           {view.scale > 1 && onPhoto && (
             <button className="bg-emerald-500 px-2 text-black" onClick={() => onPhoto(frame.current, view)} data-testid="zoom-photo-button">

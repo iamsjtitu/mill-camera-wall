@@ -9,6 +9,7 @@ import AreaDialog from "./AreaDialog";
 import NameDialog from "./NameDialog";
 import { useEscape } from "./useEscape";
 import { useArrowKeys } from "./useArrowKeys";
+import { useSwipe } from "./useSwipe";
 
 // internet viewers start with fewer streams to spare the mill's upload speed
 const savedLayout = () => Number(localStorage.getItem("layout")) || (api.isRemote ? 4 : 16);
@@ -35,12 +36,14 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
   useEffect(() => localStorage.setItem("layout", String(layout)), [layout]);
   useEffect(() => localStorage.setItem("area", savedArea), [savedArea]);
   useEscape(!!focusId, () => onFocus(null));
-  useArrowKeys(!!focused, (step) => {
+  const stepCamera = (step) => {
     // stay inside the area screen unless the open camera came from outside it
     const order = list.some((c) => c.id === focused.id) ? list : cameras;
     const index = order.findIndex((c) => c.id === focused.id);
     onFocus(order[(index + step + order.length) % order.length].id);
-  });
+  };
+  useArrowKeys(!!focused, stepCamera);
+  const swipe = useSwipe(!!focused, stepCamera);
 
   if (!cameras.length && readOnly) {
     return <p className="p-10 text-muted-foreground">Abhi koi camera nahi juda hai. Password dalkar camera jodein.</p>;
@@ -66,7 +69,7 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
     <div className="flex h-full flex-col">
       <AreaBar areas={areas} cameras={cameras} active={area} onSelect={selectArea}
         onCreate={readOnly ? undefined : () => setAreaEdit("")} onEdit={setAreaEdit} />
-      <div className="min-h-0 flex-1 p-1">
+      <div className={`min-h-0 flex-1 p-1 ${focused ? "touch-pan-y" : ""}`} data-testid="camera-stage" {...swipe}>
         <div className="tile-grid" data-testid="camera-grid"
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
           {shown.map((cam) => (

@@ -60,3 +60,6 @@ User domain camera.9x.design (tunnel "camera"). Close (X) now hides to tray (`li
 
 ## Iteration 12
 Tray lock (settings.trayLock, default on: closing to tray locks a full session; view-only stays view-only). Left/right arrows switch camera in big view (within area). Electron Xvfb test passed (/tmp/e2e/t11.js).
+
+## Iteration 13
+Swipe left/right in big view (`useSwipe.js`, not when zoomed). Verified with emulated touch on the web preview at 390x844; not on a real phone.
