@@ -10,12 +10,14 @@ import NameDialog from "./NameDialog";
 import { useEscape } from "./useEscape";
 import { useArrowKeys } from "./useArrowKeys";
 import { useSwipe } from "./useSwipe";
+import { isTv } from "./isTv";
 
 // internet viewers start with fewer streams to spare the mill's upload speed
 const savedLayout = () => Number(localStorage.getItem("layout")) || (api.isRemote ? 4 : 16);
 
 export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act, readOnly }) {
-  const [layout, setLayout] = useState(savedLayout);
+  const [chosen, setLayout] = useState(savedLayout);
+  const layout = isTv ? 1 : chosen;
   const [page, setPage] = useState(0);
   const [savedArea, setArea] = useState(() => localStorage.getItem("area") || "");
   const [areaEdit, setAreaEdit] = useState(null);
@@ -33,7 +35,7 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
   const rows = area && !focused ? Math.ceil(shown.length / columns) : columns;
   const selectArea = (next) => { setArea(next); setPage(0); onFocus(null); };
 
-  useEffect(() => localStorage.setItem("layout", String(layout)), [layout]);
+  useEffect(() => localStorage.setItem("layout", String(chosen)), [chosen]);
   useEffect(() => localStorage.setItem("area", savedArea), [savedArea]);
   useEscape(!!focusId, () => onFocus(null));
   const stepCamera = (step) => {
@@ -42,7 +44,8 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
     const index = order.findIndex((c) => c.id === focused.id);
     onFocus(order[(index + step + order.length) % order.length].id);
   };
-  useArrowKeys(!!focused, stepCamera);
+  // on a TV the remote's left / right also change the camera without opening the big view
+  useArrowKeys(!!focused || isTv, focused ? stepCamera : (step) => setPage((current + step + pages) % pages));
   const swipe = useSwipe(!!focused, stepCamera);
 
   if (!cameras.length && readOnly) {
@@ -73,7 +76,7 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
         <div className="tile-grid" data-testid="camera-grid"
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
           {shown.map((cam) => (
-            <CameraTile key={`${cam.id}-${cam.rev}`} camera={cam} single={columns === 1} focused={!!focused}
+            <CameraTile key={`${cam.id}-${cam.rev}`} camera={cam} single={columns === 1 && !isTv} focused={!!focused}
               compact={columns >= 5} onToggleFocus={() => onFocus(focused ? null : cam.id)} onRename={setRenaming} act={act} readOnly={readOnly} />
           ))}
         </div>

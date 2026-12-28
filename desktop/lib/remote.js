@@ -6,7 +6,7 @@ const { createSessions } = require("./sessions");
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".woff2": "font/woff2", ".woff": "font/woff", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json" };
-const HEADERS = { "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" };
+const HEADERS = { "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "origin-when-cross-origin", "Cache-Control": "no-store" };
 const MAX_STREAMS = 40;
 const MAX_BUFFERED = 8 * 1024 * 1024;
 
@@ -64,14 +64,19 @@ function createRemoteServer({ root, version, checkPassword, getState, startStrea
     return send(res, 200, {}, { "Set-Cookie": "mc_session=; HttpOnly; Path=/; Max-Age=0" });
   }
 
-  function serveFile(res, pathname) {
+  // older TV browsers do not count the live video socket as 'self', so it is named explicitly
+  const allowSocket = (html, host) => (/^[a-z0-9.:[\]-]+$/i.test(host || "")
+    ? html.replace("default-src 'self';", `default-src 'self'; connect-src 'self' ws://${host} wss://${host};`)
+    : html);
+
+  function serveFile(res, pathname, host) {
     const file = path.join(root, pathname === "/" ? "index.html" : path.normalize(pathname));
     const type = TYPES[path.extname(file)];
     if (!file.startsWith(root + path.sep) || !type) return send(res, 404, { error: "Nahi mila" });
     return fs.readFile(file, (err, data) => {
       if (err) return send(res, 404, { error: "Nahi mila" });
       const body = file.endsWith("index.html")
-        ? data.toString().replace("<head>", '<head><meta name="millcam-remote" content="1">') : data;
+        ? allowSocket(data.toString().replace("<head>", '<head><meta name="millcam-remote" content="1">'), host) : data;
       res.writeHead(200, { ...HEADERS, "Content-Type": type });
       return res.end(body);
     });
@@ -93,7 +98,7 @@ function createRemoteServer({ root, version, checkPassword, getState, startStrea
     if (pathname === "/api/state") {
       return loggedIn ? send(res, 200, getState()) : send(res, 401, { error: "Login karein" });
     }
-    return serveFile(res, pathname);
+    return serveFile(res, pathname, req.headers.host);
   }
 
   function stream(ws, params) {

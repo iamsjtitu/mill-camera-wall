@@ -2,7 +2,8 @@
 const offline = "Mill computer se connection nahi ho raha";
 
 async function request(url, options) {
-  const res = await fetch(url, options).catch(() => { throw new Error(offline); });
+  // old TV browsers do not send cookies with fetch unless asked
+  const res = await fetch(url, { credentials: "same-origin", ...options }).catch(() => { throw new Error(offline); });
   const body = await res.json().catch(() => ({}));
   if (res.ok) return body;
   if (res.status === 401 && url === "/api/state") window.location.reload();

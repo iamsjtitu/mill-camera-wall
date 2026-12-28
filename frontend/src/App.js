@@ -12,7 +12,10 @@ function App() {
   const [askPassword, setAskPassword] = useState(false);
 
   useEffect(() => {
-    api.status().then(setAuth);
+    let retry;
+    const load = () => api.status().then(setAuth).catch(() => { retry = setTimeout(load, 3000); });
+    load();
+    return () => clearTimeout(retry);
   }, []);
 
   const lock = async () => {
@@ -23,6 +26,7 @@ function App() {
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
       <div className="min-h-0 flex-1">
+        {!auth && <p className="p-10 text-muted-foreground" data-testid="app-loading">Mill computer se jud raha hai...</p>}
         {auth && (auth.unlocked
           ? <Dashboard onLock={lock} />
           : auth.viewOnly && !askPassword
