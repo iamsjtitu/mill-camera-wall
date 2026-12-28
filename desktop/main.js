@@ -6,14 +6,18 @@ const { createStore } = require("./lib/store");
 const { runOnce } = require("./lib/ffmpeg");
 const { startStream } = require("./lib/stream");
 const { createRecorder, listRecordings, cleanup } = require("./lib/recorder");
-const { discover } = require("./lib/discovery");
+const { discover, portOpen } = require("./lib/discovery");
+const { findChannels } = require("./lib/nvr");
+const { createUpdater } = require("./lib/updater");
 
 const ffmpeg = app.isPackaged ? path.join(process.resourcesPath, "ffmpeg.exe") : require("ffmpeg-static");
 const streams = new Map();
 let store;
 let recorder;
 let win;
+let updater;
 let unlocked = false;
+let installingUpdate = false;
 
 function initStore() {
   const secure = safeStorage.isEncryptionAvailable();
@@ -71,6 +75,18 @@ async function snapshot(id) {
   return { file };
 }
 
+async function addNvr({ prefix, ...common }) {
+  const host = String(common.host || "").trim();
+  const draft = (channel) => ({ ...common, host, channel });
+  store.draftUrl(draft(1));
+  if (!(await portOpen(host, Number(common.port) || 554, 3000))) {
+    throw new Error("DVR/NVR se connection nahi ho raha - IP aur network check karein");
+  }
+  const channels = await findChannels((ch) =>
+    runOnce(ffmpeg, store.draftUrl(draft(ch)), ["-map", "0:v:0", "-frames:v", "1", "-f", "null", "-"], 10000));
+  return store.addCameras(channels.map((ch) => ({ ...draft(ch), name: `${prefix || "Camera"} ${ch}` })));
+}
+
 function registerAuth() {
   const open = { open: true };
   handle("auth:status", () => ({ unlocked, hasPassword: store.hasPassword() }), open);
@@ -107,6 +123,7 @@ function registerCameras() {
     return cam;
   });
   handle("camera:addMany", (list) => store.addCameras(list));
+  handle("camera:addNvr", addNvr);
   handle("camera:remove", (id) => {
     recorder.stop(id);
     store.removeCamera(id);
@@ -154,6 +171,28 @@ function registerFiles() {
   });
 }
 
+function registerUpdater() {
+  // Only the installed (Setup.exe) build ships app-update.yml; the portable zip cannot update itself.
+  const supported = app.isPackaged && fs.existsSync(path.join(process.resourcesPath, "app-update.yml"));
+  updater = createUpdater({
+    autoUpdater: supported ? require("electron-updater").autoUpdater : null,
+    supported,
+    version: app.getVersion(),
+    beforeInstall: async () => {
+      installingUpdate = true;
+      // the installer cannot replace ffmpeg.exe while it is still running
+      stopStreams();
+      await recorder.stopAll();
+      await new Promise((r) => setTimeout(r, 1000));
+    },
+    onState: (state) => win && !win.isDestroyed() && win.webContents.send("update:state", state),
+  });
+  handle("update:status", () => updater.state(), { open: true });
+  handle("update:check", () => updater.check());
+  handle("update:install", () => { updater.install(); });
+  updater.schedule();
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1366,
@@ -169,7 +208,7 @@ function createWindow() {
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   win.webContents.on("did-start-loading", stopStreams);
   win.on("close", (e) => {
-    if (!recorder.count()) return;
+    if (installingUpdate || !recorder.count()) return;
     const choice = dialog.showMessageBoxSync(win, {
       type: "warning",
       buttons: ["Band mat karo", "Band karo"],
@@ -195,6 +234,7 @@ else {
     registerCameras();
     registerFiles();
     createWindow();
+    registerUpdater();
     powerSaveBlocker.start("prevent-app-suspension");
     store.cameras().filter((c) => c.record).forEach((c) => recorder.start(c.id));
     setInterval(() => cleanup(store.settings().folder, store.settings().maxGB * 1024 ** 3), 60000);

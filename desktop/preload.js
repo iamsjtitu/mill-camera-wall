@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld("nvr", {
   getState: () => call("state:get"),
   saveCamera: (cam) => call("camera:save", cam),
   addCameras: (list) => call("camera:addMany", list),
+  addNvr: (nvr) => call("camera:addNvr", nvr),
   removeCamera: (id) => call("camera:remove", id),
   testCamera: (cam) => call("camera:test", cam),
   scan: () => call("network:scan"),
@@ -37,4 +38,12 @@ contextBridge.exposeInMainWorld("nvr", {
   saveSettings: (patch) => call("settings:save", patch),
   pickFolder: () => call("settings:pickFolder"),
   openFolder: () => call("settings:openFolder"),
+  updateStatus: () => call("update:status"),
+  checkUpdate: () => call("update:check"),
+  installUpdate: () => call("update:install"),
+  onUpdate: (listener) => {
+    const forward = (_e, state) => listener(state);
+    ipcRenderer.on("update:state", forward);
+    return () => ipcRenderer.removeListener("update:state", forward);
+  },
 });

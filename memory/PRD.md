@@ -9,7 +9,7 @@ Mill owner / CCTV room operator, non-technical.
 
 ## Architecture
 - `desktop/`: Electron main + preload + `lib/` (ffmpeg live fMP4 -> MSE, segment recorder, ONVIF + port 554 scan, JSON store with scrypt password and safeStorage secrets)
-- `frontend/`: renderer UI. `window.nvr` in Electron; in a browser `src/api/demo.js` (MOCKED demo)
+- `frontend/`: renderer UI. `window.nvr` in Electron; in a browser `src/api/demo.js` (MOCKED demo, incl. simulated updater in `demoUpdater.js`)
 - `backend/server.py`: only `/api/download/info` and `/api/download/windows` for the built zip
 - Windows build: `cd /app/desktop && yarn build:win` -> `dist/MillCamera-Windows.zip` (gitignored; rebuild after UI/main changes or if missing)
 
@@ -22,3 +22,7 @@ Electron E2E on Linux/Xvfb with a fake RTSP server passed; web demo + download A
 ## Backlog
 - P1: verify with real mill cameras; Windows auto-start and tray recording
 - P2: Escape key exits single view; resumable download; FastAPI lifespan; code signing / installer
+
+## Added (Dec 2026, iteration 2)
+Auto update (electron-updater + `.github/workflows/release.yml`: push to main/master builds NSIS installer, version 1.0.<run>, publishes a GitHub Release; repo must be public), update banner with progress, version display, developer credit footer (9x.Design), click tile to enlarge + Esc to close, DVR/NVR auto-detect all channels, show-password eye.
+Not verified: GitHub Actions run, NSIS build (cannot run on arm64 pod), real update on Windows.

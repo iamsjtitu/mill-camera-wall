@@ -10,6 +10,7 @@ import CameraDialog from "./CameraDialog";
 import DiscoveryDialog from "./DiscoveryDialog";
 import DeleteCameraDialog from "./DeleteCameraDialog";
 import DemoBanner from "./DemoBanner";
+import UpdateBanner from "./UpdateBanner";
 
 export default function Dashboard({ onLock }) {
   const [data, setData] = useState(null);
@@ -45,6 +46,7 @@ export default function Dashboard({ onLock }) {
   return (
     <div className="flex h-full flex-col">
       {api.isDemo && <DemoBanner />}
+      <UpdateBanner />
       <TopBar settings={settings} cameras={cameras} view={view} onView={setView} onLock={onLock}
         onAdd={() => setEditing({})} onScan={() => setScanOpen(true)} />
       <div className="flex min-h-0 flex-1">

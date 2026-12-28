@@ -3,6 +3,7 @@ import { api } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Field } from "./fields";
 import PasswordForm from "./PasswordForm";
+import VersionPanel from "./VersionPanel";
 
 export default function SettingsView({ settings, act }) {
   const [millName, setMillName] = useState(settings.millName);
@@ -30,6 +31,7 @@ export default function SettingsView({ settings, act }) {
         </form>
         <PasswordForm act={act} />
       </div>
+      <VersionPanel />
     </div>
   );
 }

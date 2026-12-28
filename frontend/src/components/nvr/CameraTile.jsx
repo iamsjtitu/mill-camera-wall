@@ -4,7 +4,7 @@ import { api } from "@/api";
 import LivePlayer from "./LivePlayer";
 
 const Action = ({ title, onClick, testId, children }) => (
-  <button title={title} onClick={onClick} data-testid={testId} onDoubleClick={(e) => e.stopPropagation()}
+  <button title={title} onClick={(e) => { e.stopPropagation(); onClick(); }} data-testid={testId}
     className="rounded-sm bg-black/70 p-1.5 text-white hover:bg-primary hover:text-black">{children}</button>
 );
 
@@ -14,8 +14,8 @@ export default function CameraTile({ camera, single, focused, compact, onToggleF
     .catch((e) => toast.error(e.message));
 
   return (
-    <div className="group relative min-h-0 overflow-hidden border bg-black hover:border-primary"
-      onDoubleClick={onToggleFocus} data-testid={`camera-tile-${camera.id}`}>
+    <div className={`group relative min-h-0 overflow-hidden border bg-black hover:border-primary ${focused ? "" : "cursor-pointer"}`}
+      onClick={focused ? undefined : onToggleFocus} data-testid={`camera-tile-${camera.id}`}>
       {api.isDemo
         ? <img src={camera.preview} alt={camera.name} className="h-full w-full object-cover opacity-80" />
         : <LivePlayer cameraId={camera.id} quality={single ? "main" : "sub"} />}

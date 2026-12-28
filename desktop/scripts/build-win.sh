@@ -3,9 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-(cd ../frontend && PUBLIC_URL=. REACT_APP_BACKEND_URL= GENERATE_SOURCEMAP=false yarn build)
-rm -rf renderer && cp -r ../frontend/build renderer && rm -rf ../frontend/build
-node scripts/clean-html.js renderer/index.html
+bash scripts/build-renderer.sh
 
 mkdir -p vendor
 [ -f vendor/ffmpeg.exe ] || {

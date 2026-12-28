@@ -1,0 +1,43 @@
+name: Windows release
+
+# Every push builds a new Windows installer and publishes it; installed apps pick it up.
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: |
+          corepack enable
+          (cd frontend && yarn install --network-timeout 600000)
+          (cd desktop && yarn install --network-timeout 600000)
+      - name: Build UI
+        run: bash desktop/scripts/build-renderer.sh
+      - name: Build and publish installer
+        working-directory: desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p vendor && cp node_modules/ffmpeg-static/ffmpeg.exe vendor/ffmpeg.exe
+          VERSION="$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')").${{ github.run_number }}"
+          yarn electron-builder --win nsis --x64 --publish always \
+            -c.extraMetadata.version="$VERSION" \
+            -c.publish.provider=github -c.publish.releaseType=release \
+            -c.publish.owner="${{ github.repository_owner }}" -c.publish.repo="${{ github.event.repository.name }}"

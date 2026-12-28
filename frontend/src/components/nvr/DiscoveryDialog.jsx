@@ -10,8 +10,10 @@ export default function DiscoveryDialog({ cameras, onClose, act }) {
   const [devices, setDevices] = useState(null);
   const [picked, setPicked] = useState([]);
   const [login, setLogin] = useState({ brand: "hikvision", username: "admin", password: "" });
+  const [dvr, setDvr] = useState(false);
+  const [busy, setBusy] = useState(false);
   const set = (key) => (value) => setLogin((f) => ({ ...f, [key]: value }));
-  const added = new Set(cameras.map((c) => c.host));
+  const added = new Set(dvr ? [] : cameras.map((c) => c.host));
 
   const scan = useCallback(() => {
     setDevices(null);
@@ -20,10 +22,19 @@ export default function DiscoveryDialog({ cameras, onClose, act }) {
   }, []);
   useEffect(scan, [scan]);
 
+  const addDvrs = async (list) => {
+    const total = { added: 0 };
+    for (const d of list) total.added += (await api.addNvr({ ...d, prefix: d.name })).added;
+    return total;
+  };
+
   const add = async () => {
     const list = devices.filter((d) => picked.includes(d.ip))
       .map((d) => ({ ...login, brand: d.brand || login.brand, host: d.ip, port: 554, channel: 1, name: d.name || `Camera ${d.ip}` }));
-    if (await act(() => api.addCameras(list), (r) => `${r.added} camera jud gaye`)) onClose();
+    setBusy(true);
+    const ok = await act(() => (dvr ? addDvrs(list) : api.addCameras(list)), (r) => `${r.added} camera jud gaye`);
+    setBusy(false);
+    if (ok) onClose();
   };
 
   return (
@@ -39,9 +50,16 @@ export default function DiscoveryDialog({ cameras, onClose, act }) {
           <Field label="Username" id="scan-username-input" value={login.username} onChange={set("username")} />
           <Field label="Password" id="scan-password-input" type="password" value={login.password} onChange={set("password")} />
         </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={dvr} data-testid="scan-dvr-checkbox"
+            onChange={(e) => { setDvr(e.target.checked); setPicked([]); }} />
+          Ye DVR/NVR hai - iske saare camera ek saath jodein
+        </label>
         <div className="flex justify-between">
-          <Button variant="outline" onClick={scan} disabled={!devices} data-testid="rescan-button">Dobara khojein</Button>
-          <Button onClick={add} disabled={!picked.length} data-testid="scan-add-button">{picked.length} camera jodein</Button>
+          <Button variant="outline" onClick={scan} disabled={!devices || busy} data-testid="rescan-button">Dobara khojein</Button>
+          <Button onClick={add} disabled={!picked.length || busy} data-testid="scan-add-button">
+            {busy ? "Jud rahe hain..." : dvr ? "Saare camera jodein" : `${picked.length} camera jodein`}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

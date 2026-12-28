@@ -1,3 +1,5 @@
+import { demoUpdater } from "./demoUpdater";
+
 const img = (id) => `https://images.unsplash.com/photo-${id}?crop=entropy&cs=srgb&fm=jpg&q=60&w=640`;
 const IMAGES = ["1496368077930-c1e31b4e5b44", "1610891015188-5369212db097", "1553413077-190dd305871c",
   "1581091212991-8891c7d4bd9b", "1627309366653-2dedc084cdf1", "1586528116022-aeda1613c63d",
@@ -27,6 +29,7 @@ const windowsOnly = async () => {
 };
 
 export const demoApi = {
+  ...demoUpdater,
   isDemo: true,
   status: () => ok({ unlocked, hasPassword: true }),
   setup: windowsOnly,
@@ -50,6 +53,10 @@ export const demoApi = {
     const fresh = list.filter((c) => !hosts.has(`${c.host}|${c.channel || 1}`));
     cameras = [...cameras, ...fresh.map(make)];
     return { added: fresh.length, skipped: list.length - fresh.length };
+  },
+  addNvr: async ({ prefix, ...common }) => {
+    await new Promise((r) => setTimeout(r, 1200));
+    return demoApi.addCameras(Array.from({ length: 8 }, (_, i) => ({ ...common, channel: i + 1, name: `${prefix} ${i + 1}` })));
   },
   removeCamera: async (id) => { cameras = cameras.filter((c) => c.id !== id); },
   testCamera: windowsOnly,

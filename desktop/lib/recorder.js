@@ -42,23 +42,27 @@ function createRecorder({ ffmpeg, getFolder, getUrl, segmentSeconds = 600 }) {
     run(id, job);
   }
 
+  // Resolves once ffmpeg has exited.
   function stop(id) {
     const job = jobs.get(id);
-    if (!job) return;
+    if (!job) return Promise.resolve();
     jobs.delete(id);
     job.stopped = true;
     clearTimeout(job.timer);
     const { proc } = job;
-    if (!proc || proc.exitCode !== null) return;
+    if (!proc || proc.exitCode !== null || proc.signalCode !== null) return Promise.resolve();
     proc.stdin.write("q");
     const killer = setTimeout(() => proc.kill("SIGKILL"), 3000);
-    proc.on("close", () => clearTimeout(killer));
+    return new Promise((resolve) => proc.on("close", () => {
+      clearTimeout(killer);
+      resolve();
+    }));
   }
 
   return {
     start,
     stop,
-    stopAll: () => [...jobs.keys()].forEach(stop),
+    stopAll: () => Promise.all([...jobs.keys()].map(stop)),
     count: () => jobs.size,
     error: (id) => {
       const job = jobs.get(id);

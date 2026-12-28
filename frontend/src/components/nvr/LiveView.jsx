@@ -17,6 +17,16 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
 
   useEffect(() => localStorage.setItem("layout", String(layout)), [layout]);
 
+  // Escape closes the big view; capture phase so an open dialog keeps the key for itself.
+  useEffect(() => {
+    if (!focusId) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape" && !document.querySelector('[role="dialog"], [role="alertdialog"]')) onFocus(null);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [focusId, onFocus]);
+
   if (!cameras.length) {
     return (
       <div className="flex h-full flex-col items-start justify-center gap-4 px-6 sm:px-20" data-testid="empty-state">
