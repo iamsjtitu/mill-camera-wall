@@ -30,14 +30,24 @@ function codecFromMoov(moov) {
   return "unsupported";
 }
 
-const TRANSCODE = ["-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
-  "-pix_fmt", "yuv420p", "-g", "25", "-vf", "scale='min(1280,iw)':-2"];
+// Internet profiles: fewer frames leave more bits for each one, so the picture stays sharp.
+const PROFILES = {
+  clear: { width: 1920, fps: 15, rate: 2000 },
+  fast: { width: 960, fps: 12, rate: 700 },
+  grid: { width: 640, fps: 12, rate: 400 },
+};
 
-// keeps converted internet streams small enough for the mill's upload speed
-const WEB_LIMIT = ["-maxrate", "1500k", "-bufsize", "3000k"];
+function transcodeArgs({ hd, profile }) {
+  const web = PROFILES[profile];
+  const width = web ? web.width : hd ? 1920 : 1280;
+  return ["-c:v", "libx264", "-preset", web || hd ? "superfast" : "ultrafast", "-tune", "zerolatency",
+    "-pix_fmt", "yuv420p", "-g", String(web ? web.fps * 2 : 25), "-vf", `scale='min(${width},iw)':-2`,
+    ...(web ? ["-r", String(web.fps), "-crf", "23", "-maxrate", `${web.rate}k`, "-bufsize", `${web.rate * 2}k`] : [])];
+}
 
-function startStream({ ffmpeg, url, transcode, web, onMessage }) {
-  const args = [...inputArgs(url), "-an", ...(transcode ? [...TRANSCODE, ...(web ? WEB_LIMIT : [])] : ["-c:v", "copy"]),
+function startStream({ ffmpeg, url, transcode, profile, hd, onMessage }) {
+  const args = [...(transcode ? ["-hwaccel", "auto"] : []), ...inputArgs(url), "-an",
+    ...(transcode ? transcodeArgs({ hd, profile }) : ["-c:v", "copy"]),
     "-f", "mp4", "-movflags", "frag_keyframe+empty_moov+default_base_moof",
     "-frag_duration", "500000", "pipe:1"];
   const proc = spawn(ffmpeg, args, { windowsHide: true });
@@ -64,18 +74,22 @@ function startStream({ ffmpeg, url, transcode, web, onMessage }) {
   };
 }
 
-// Many browsers cannot play H.265, so those cameras are converted to H.264 before sending.
+// Internet viewers: the big view is always re-encoded to fit the mill's upload speed. Small tiles are
+// sent as they are, unless the browser could not play them (for example H.265).
 function startWebStream(options, start = startStream) {
+  const big = options.quality === "main";
+  const convert = { ...options, transcode: true, profile: big ? (options.fast ? "fast" : "clear") : "grid" };
+  if (big || options.transcode) return start(convert);
   let stop = () => {};
   const forward = (msg) => {
     if (msg.type === "init" && !msg.mime.includes("avc1")) {
       stop();
-      stop = start({ ...options, web: true, transcode: true });
+      stop = start(convert);
       return;
     }
     options.onMessage(msg);
   };
-  stop = start({ ...options, web: true, onMessage: options.transcode ? options.onMessage : forward });
+  stop = start({ ...options, onMessage: forward });
   return () => stop();
 }
 

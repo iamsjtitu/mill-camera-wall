@@ -13,6 +13,7 @@ export default function LivePlayer({ cameraId, quality }) {
     setStatus({ state: "connecting", message: "" });
     const detach = attachStream({
       video: videoRef.current,
+      cushion: api.isRemote ? 2 : 0,
       start: (onMessage) => api.startStream(cameraId, { quality, transcode }, onMessage),
       onPlaying: () => setStatus({ state: "playing", message: "" }),
       onBlocked: () => setStatus({ state: "blocked", message: "" }),

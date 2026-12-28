@@ -1,5 +1,6 @@
 import { Camera, ChevronLeft, ChevronRight, Maximize } from "lucide-react";
 import { toast } from "sonner";
+import { api } from "@/api";
 import { Button } from "@/components/ui/button";
 import { takePhoto } from "./photo";
 import { isTv } from "./isTv";
@@ -25,7 +26,7 @@ async function snapshotAll(cameras) {
 const toggleFullscreen = () =>
   document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 
-export default function GridControls({ layout, page, pages, shown, focused, onPage, onLayout, onBack, readOnly }) {
+export default function GridControls({ layout, page, pages, shown, focused, onPage, onLayout, onBack, readOnly, hd, onHd, slow, onSlow }) {
   return (
     <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-card px-3 py-2">
       {focused && <Button size="sm" variant="secondary" onClick={onBack} data-testid="back-to-grid-button">Grid par wapas (Esc)</Button>}
@@ -35,6 +36,14 @@ export default function GridControls({ layout, page, pages, shown, focused, onPa
         <Button key={n} size="sm" variant={!focused && layout === n ? "default" : "outline"} className="h-8 w-9 font-mono"
           onClick={() => onLayout(n)} data-testid={`layout-grid-${n}`}>{n}</Button>
       ))}
+      {api.isRemote && (
+        <Button size="sm" variant={slow ? "default" : "outline"} className="h-8" onClick={onSlow} data-testid="slow-net-button"
+          title="Chhoti picture, kam data, kam ruk-ruk">{slow ? "Slow internet mode chalu" : "Ruk raha hai? Slow internet mode"}</Button>
+      )}
+      {!api.isDemo && !api.isRemote && !isTv && !focused && onHd && (
+        <Button size="sm" variant={hd ? "default" : "outline"} className="h-8" onClick={onHd} data-testid="hd-toggle-button"
+          title="Saaf picture, computer par load zyada">{hd ? "HD chalu" : "HD band"}</Button>
+      )}
       <div className="flex items-center gap-1">
         <Button size="icon" variant="ghost" disabled={focused || page === 0} onClick={() => onPage(page - 1)} data-testid="page-prev-button">
           <ChevronLeft className="h-4 w-4" />

@@ -1,7 +1,8 @@
 // Feeds fragmented MP4 chunks into a <video> and keeps playback close to live.
 const STALL_MS = 25000;
 
-export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported, onError }) {
+// cushion: seconds of video kept in hand so an uneven internet link does not stutter.
+export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported, onError, cushion = 0 }) {
   // iPhone Safari only has ManagedMediaSource
   const Source = window.ManagedMediaSource || window.MediaSource;
   if (!Source) {
@@ -18,6 +19,7 @@ export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported
   let watchdog = null;
   let received = false;
   let blocked = false;
+  let holding = false;
 
   // some browsers ignore autoplay, so ask for playback and offer a tap when refused
   const play = () => {
@@ -33,6 +35,12 @@ export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported
     if (closed || blocked || document.hidden) return;
     if (received) onUnsupported();
     else onError("Camera se video data nahi aa raha");
+  };
+  // after running dry, wait until the cushion is full again instead of stuttering
+  const waiting = () => {
+    if (!cushion || !buffer?.buffered.length) return;
+    holding = true;
+    video.pause();
   };
   const playing = () => {
     clearTimeout(watchdog);
@@ -50,12 +58,14 @@ export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported
   };
 
   const onUpdate = () => {
-    if (video.paused && !blocked && !document.hidden) play();
     const ranges = buffer.buffered;
     if (closed || !ranges.length) return pump();
     const from = ranges.start(0);
     const end = ranges.end(ranges.length - 1);
-    if (video.currentTime < from || end - video.currentTime > 3) video.currentTime = Math.max(from, end - 0.5);
+    const maxLag = cushion ? 8 : 3;
+    if (video.currentTime < from || end - video.currentTime > maxLag) video.currentTime = Math.max(from, end - (cushion || 0.5));
+    if (holding && end - video.currentTime >= cushion) holding = false;
+    if (video.paused && !holding && !blocked && !document.hidden) play();
     if (!buffer.updating && video.currentTime - from > 20) return buffer.remove(from, video.currentTime - 10);
     return pump();
   };
@@ -74,6 +84,7 @@ export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported
   };
 
   video.addEventListener("playing", playing);
+  video.addEventListener("waiting", waiting);
   media.addEventListener("sourceopen", () => {
     if (closed) return;
     stop = start(onMessage);
@@ -86,6 +97,7 @@ export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported
     clearTimeout(watchdog);
     stop?.();
     video.removeEventListener("playing", playing);
+    video.removeEventListener("waiting", waiting);
     video.removeAttribute("src");
     video.load();
     URL.revokeObjectURL(url);

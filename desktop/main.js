@@ -174,6 +174,7 @@ function registerCameras() {
     streams.set(streamId, startStream({
       ffmpeg,
       url,
+      hd: opts.quality === "main",
       transcode: !!opts.transcode,
       onMessage: (msg) => !win.isDestroyed() && win.webContents.send(`stream:${streamId}`, msg),
     }));
@@ -236,8 +237,8 @@ function registerRemote() {
         settings: { millName: store.settings().millName },
         cameras: store.cameras().map(({ id, name, zone, rev }) => ({ id, name, zone, rev })),
       }),
-      startStream: (camId, { quality, transcode }, onMessage) =>
-        startWebStream({ ffmpeg, url: store.url(camId, quality), transcode, onMessage }),
+      startStream: (camId, { quality, transcode, fast }, onMessage) =>
+        startWebStream({ ffmpeg, url: store.url(camId, quality), quality, transcode, fast, onMessage }),
     },
   });
   handle("remote:status", () => remote.status());

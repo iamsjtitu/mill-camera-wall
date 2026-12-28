@@ -13,12 +13,23 @@ import { useSwipe } from "./useSwipe";
 import { isTv } from "./isTv";
 
 // internet viewers start with fewer streams to spare the mill's upload speed
+// full quality for up to HD_MAX tiles; phones start with it off to save mobile data
+const HD_MAX = 4;
+// internet viewers use the separate slow-internet switch instead
+const savedHd = () => !api.isRemote && localStorage.getItem("hd") !== "0";
+
 const savedLayout = () => Number(localStorage.getItem("layout")) || (api.isRemote ? 4 : 16);
 
 export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act, readOnly }) {
   const [chosen, setLayout] = useState(savedLayout);
   const layout = isTv ? 1 : chosen;
   const [page, setPage] = useState(0);
+  const [hd, setHd] = useState(savedHd);
+  const [slow, setSlow] = useState(() => localStorage.getItem("slowNet") === "1");
+  const toggleSlow = () => {
+    localStorage.setItem("slowNet", slow ? "0" : "1");
+    setSlow(!slow);
+  };
   const [savedArea, setArea] = useState(() => localStorage.getItem("area") || "");
   const [areaEdit, setAreaEdit] = useState(null);
   const [renaming, setRenaming] = useState(null);
@@ -37,6 +48,7 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
 
   useEffect(() => localStorage.setItem("layout", String(chosen)), [chosen]);
   useEffect(() => localStorage.setItem("area", savedArea), [savedArea]);
+  useEffect(() => { if (!api.isRemote) localStorage.setItem("hd", hd ? "1" : "0"); }, [hd]);
   useEscape(!!focusId, () => onFocus(null));
   const stepCamera = (step) => {
     // stay inside the area screen unless the open camera came from outside it
@@ -76,12 +88,12 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
         <div className="tile-grid" data-testid="camera-grid"
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
           {shown.map((cam) => (
-            <CameraTile key={`${cam.id}-${cam.rev}`} camera={cam} single={columns === 1 && !isTv} focused={!!focused}
+            <CameraTile key={`${cam.id}-${cam.rev}-${slow}`} camera={cam} single={columns === 1 || (hd && shown.length <= HD_MAX)} focused={!!focused}
               compact={columns >= 5} onToggleFocus={() => onFocus(focused ? null : cam.id)} onRename={setRenaming} act={act} readOnly={readOnly} />
           ))}
         </div>
       </div>
-      <GridControls readOnly={readOnly} layout={layout} page={current} pages={pages} focused={!!focused} shown={shown} onPage={setPage}
+      <GridControls slow={slow} onSlow={toggleSlow} hd={hd} onHd={shown.length <= HD_MAX ? () => setHd(!hd) : undefined} readOnly={readOnly} layout={layout} page={current} pages={pages} focused={!!focused} shown={shown} onPage={setPage}
         onLayout={(n) => { setLayout(n); setPage(0); onFocus(null); }} onBack={() => onFocus(null)} />
       {areaEdit !== null && <AreaDialog area={areaEdit} cameras={cameras} onSaved={setArea} onClose={() => setAreaEdit(null)} act={act} />}
       {renaming && <NameDialog camera={renaming} areas={areas} onClose={() => setRenaming(null)} act={act} />}

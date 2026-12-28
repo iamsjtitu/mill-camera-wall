@@ -13,7 +13,8 @@ async function request(url, options) {
 const post = (url, data) => request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 
 function startStream(camId, { quality, transcode }, onMessage) {
-  const query = new URLSearchParams({ cam: camId, q: quality, transcode: transcode ? "1" : "0" });
+  const fast = localStorage.getItem("slowNet") === "1" ? "1" : "0";
+  const query = new URLSearchParams({ cam: camId, q: quality, transcode: transcode ? "1" : "0", fast });
   const ws = new WebSocket(`${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws/stream?${query}`);
   ws.binaryType = "arraybuffer";
   let mime = "";
