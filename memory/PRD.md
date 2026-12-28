@@ -57,3 +57,6 @@ Company auto-detected from RTSP realm (`lib/detect.js`), "auto" default in forms
 
 ## Iteration 11
 User domain camera.9x.design (tunnel "camera"). Close (X) now hides to tray (`lib/tray.js`, tray.png), Exit via tray menu; before-quit saves clips. Remote browsers always get H.264 (`startWebStream`, H.265 transcoded, 1.5 Mbps cap), explicit play() with tap fallback, 25s stall watchdog. User report: browser stuck "jud raha hai" (browser/device unknown, not reproduced exactly). Test /tmp/e2e/t10.js passed (bash run10.sh).
+
+## Iteration 12
+Tray lock (settings.trayLock, default on: closing to tray locks a full session; view-only stays view-only). Left/right arrows switch camera in big view (within area). Electron Xvfb test passed (/tmp/e2e/t11.js).

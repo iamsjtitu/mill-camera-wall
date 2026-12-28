@@ -151,6 +151,7 @@ function createStore({ file, defaultFolder, encrypt, decrypt }) {
     },
     saveSettings(patch) {
       if (patch.millName !== undefined) data.settings.millName = String(patch.millName).trim().slice(0, 60);
+      if (patch.trayLock !== undefined) data.settings.trayLock = !!patch.trayLock;
       if (patch.autoStart !== undefined) data.settings.autoStart = !!patch.autoStart;
       if (patch.folder) data.settings.folder = patch.folder;
       persist();

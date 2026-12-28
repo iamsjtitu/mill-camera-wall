@@ -208,7 +208,7 @@ function registerFiles() {
   handle("recordings:open", (file) => shell.openPath(insideFolder(file)));
   handle("recordings:delete", (file) => fs.unlinkSync(insideFolder(file)));
   handle("settings:save", (patch) => {
-    store.saveSettings({ millName: patch.millName, autoStart: patch.autoStart });
+    store.saveSettings({ millName: patch.millName, autoStart: patch.autoStart, trayLock: patch.trayLock });
     applyAutoStart();
   });
   handle("settings:pickFolder", async () => {
@@ -268,6 +268,14 @@ function registerUpdater() {
   updater.schedule();
 }
 
+// view-only (auto start) is already locked, so only a full session needs locking
+function lockOnHide() {
+  if (!unlocked || store.settings().trayLock === false) return;
+  unlocked = false;
+  stopStreams();
+  win.webContents.reload();
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1366,
@@ -288,6 +296,7 @@ function createWindow() {
     e.preventDefault();
     win.hide();
     tray.hint();
+    lockOnHide();
   });
   win.on("query-session-end", () => (quitting = true));
   win.on("session-end", () => (quitting = true));

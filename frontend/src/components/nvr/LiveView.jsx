@@ -8,6 +8,7 @@ import AreaBar from "./AreaBar";
 import AreaDialog from "./AreaDialog";
 import NameDialog from "./NameDialog";
 import { useEscape } from "./useEscape";
+import { useArrowKeys } from "./useArrowKeys";
 
 // internet viewers start with fewer streams to spare the mill's upload speed
 const savedLayout = () => Number(localStorage.getItem("layout")) || (api.isRemote ? 4 : 16);
@@ -34,6 +35,12 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
   useEffect(() => localStorage.setItem("layout", String(layout)), [layout]);
   useEffect(() => localStorage.setItem("area", savedArea), [savedArea]);
   useEscape(!!focusId, () => onFocus(null));
+  useArrowKeys(!!focused, (step) => {
+    // stay inside the area screen unless the open camera came from outside it
+    const order = list.some((c) => c.id === focused.id) ? list : cameras;
+    const index = order.findIndex((c) => c.id === focused.id);
+    onFocus(order[(index + step + order.length) % order.length].id);
+  });
 
   if (!cameras.length && readOnly) {
     return <p className="p-10 text-muted-foreground">Abhi koi camera nahi juda hai. Password dalkar camera jodein.</p>;

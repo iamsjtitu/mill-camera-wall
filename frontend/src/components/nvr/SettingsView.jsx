@@ -36,6 +36,14 @@ export default function SettingsView({ settings, act }) {
               <span className="block text-xs text-muted-foreground">Tab bina password sirf camera dekh sakte hain. Photo, clip aur settings ke liye password lagega.</span>
             </span>
           </label>
+          <label className="flex items-start gap-3 border bg-card p-4">
+            <input type="checkbox" className="mt-1" checked={settings.trayLock !== false} data-testid="settings-tray-lock-checkbox"
+              onChange={(e) => act(() => api.saveSettings({ trayLock: e.target.checked }), "Settings save ho gayi")} />
+            <span className="text-sm">
+              Tray se dobara kholne par password maangein
+              <span className="block text-xs text-muted-foreground">Cross (X) dabate hi software lock ho jata hai. Clip aur internet link chalte rehte hain.</span>
+            </span>
+          </label>
           <PasswordForm act={act} />
         </div>
       </div>

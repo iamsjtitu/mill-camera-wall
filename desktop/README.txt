@@ -15,6 +15,8 @@ Record button dabayein, dobara dabayein to clip save ho jaati hai (zyada se zyad
 Apne aap recording nahi hoti.
 Cross (X) dabane par software band nahi hota, ghadi ke paas wale icon mein chala jata hai.
 Band karne ke liye us icon par right-click > Exit.
+Tray se kholne par password poochta hai (Settings se band kar sakte hain).
+Bade camera view mein left / right arrow key se pichhla / agla camera.
 Internet se dekhna: Settings > "Internet se dekhein". Cloudflare domain aur tunnel token chahiye.
 Software khula aur computer chalu rehna zaroori hai. Bahar se sirf camera dekh sakte hain.
 Har photo ke niche camera ka naam, tareekh aur samay likha aata hai. "Photos" tab mein saari photo dikhti hain.

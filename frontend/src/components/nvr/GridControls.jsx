@@ -28,6 +28,7 @@ export default function GridControls({ layout, page, pages, shown, focused, onPa
   return (
     <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-card px-3 py-2">
       {focused && <Button size="sm" variant="secondary" onClick={onBack} data-testid="back-to-grid-button">Grid par wapas (Esc)</Button>}
+      {focused && <span className="text-xs text-muted-foreground">← → se agla / pichhla camera</span>}
       {LAYOUTS.map((n) => (
         <Button key={n} size="sm" variant={!focused && layout === n ? "default" : "outline"} className="h-8 w-9 font-mono"
           onClick={() => onLayout(n)} data-testid={`layout-grid-${n}`}>{n}</Button>
