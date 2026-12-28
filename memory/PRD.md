@@ -8,13 +8,13 @@ User choices: 17-32 cameras; network auto-discovery, snapshot, recording, passwo
 Mill owner / CCTV room operator, non-technical.
 
 ## Architecture
-- `desktop/`: Electron main + preload + `lib/` (ffmpeg live fMP4 -> MSE, segment recorder, ONVIF + port 554 scan, JSON store with scrypt password and safeStorage secrets)
+- `desktop/`: Electron main + preload + `lib/` (ffmpeg live fMP4 -> MSE, manual clip recorder (`lib/clips.js`), ONVIF + port 554 scan, JSON store with scrypt password and safeStorage secrets)
 - `frontend/`: renderer UI. `window.nvr` in Electron; in a browser `src/api/demo.js` (MOCKED demo, incl. simulated updater in `demoUpdater.js`)
 - `backend/server.py`: only `/api/download/info` and `/api/download/windows` for the built zip
 - Windows build: `cd /app/desktop && yarn build:win` -> `dist/MillCamera-Windows.zip` (gitignored; rebuild after UI/main changes or if missing)
 
 ## Implemented (Dec 2026)
-Password lock, live grid 1-36 with paging, sub/main stream, add single / manual RTSP / DVR-NVR bulk, network discovery, snapshot, record with 10-min segments and size limit auto-delete, playback, settings.
+Password lock, live grid 1-36 with paging, sub/main stream, add single / manual RTSP / DVR-NVR bulk, network discovery, snapshot, manual clips, playback, settings.
 
 ## Testing status
 Electron E2E on Linux/Xvfb with a fake RTSP server passed; web demo + download APIs passed (test_reports/iteration_1.json). NOT tested: Windows machine, real cameras, H.265.
@@ -27,3 +27,7 @@ Electron E2E on Linux/Xvfb with a fake RTSP server passed; web demo + download A
 Auto update (electron-updater + `.github/workflows/release.yml`: push to main/master builds NSIS installer, version 1.0.<run>, publishes a GitHub Release; repo must be public), update banner with progress, version display, developer credit footer (9x.Design), click tile to enlarge + Esc to close, DVR/NVR auto-detect all channels, show-password eye.
 Not verified: GitHub Actions run, NSIS build (cannot run on arm64 pod), real update on Windows.
 Iteration 2 testing: web demo 19/19 passed (test_reports/iteration_2.json); Electron Xvfb DVR add, enlarge, Esc passed.
+
+## Changed (Dec 2026, iteration 3, user request)
+No continuous/automatic recording, no auto-delete, no "record all", no max-GB setting. Record button saves a clip to <folder>/Clips (30 min max), like a photo. Area screens (camera.zone) with create/edit dialog; click camera name on a tile to rename/set area. Electron Xvfb test passed (/tmp/e2e/t3.js).
+P1 tray/background recording idea is dropped (user does not want recording).

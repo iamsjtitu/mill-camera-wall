@@ -12,15 +12,16 @@ let seq = 0;
 const make = (input) => {
   seq += 1;
   return {
-    id: `cam-${seq}`, brand: "hikvision", port: 554, channel: 1, username: "admin", record: false,
+    id: `cam-${seq}`, brand: "hikvision", port: 554, channel: 1, username: "admin", recordingSince: 0,
     rev: 1, hasPassword: true, ...input, password: undefined, preview: IMAGES[seq % IMAGES.length],
   };
 };
 
 let cameras = Array.from({ length: 20 }, (_, i) => make({
-  name: `${NAMES[i % 10][0]}${i >= 10 ? " 2" : ""}`, zone: NAMES[i % 10][1], host: `192.168.1.${101 + i}`, record: i % 6 === 0,
+  name: `${NAMES[i % 10][0]}${i >= 10 ? " 2" : ""}`, zone: NAMES[i % 10][1], host: `192.168.1.${101 + i}`,
 }));
-let settings = { millName: "Demo Mill", maxGB: 500, folder: "D:\\MillCamera" };
+let settings = { millName: "Demo Mill", folder: "D:\\MillCamera" };
+const clipListeners = new Set();
 let password = "1234";
 let unlocked = true;
 const ok = async (v) => v;
@@ -64,10 +65,18 @@ export const demoApi = {
     { ip: `192.168.1.${n}`, name: "Sample camera", brand: "hikvision", onvif: true }))), 1200)),
   snapshot: windowsOnly,
   setRecording: async (id, on) => {
-    cameras = cameras.map((c) => (id === "all" || c.id === id ? { ...c, record: on } : c));
+    cameras = cameras.map((c) => (c.id === id ? { ...c, recordingSince: on ? Date.now() : 0 } : c));
+    if (!on) clipListeners.forEach((l) => l({ camId: id, demo: true }));
+  },
+  onClip: (listener) => {
+    clipListeners.add(listener);
+    return () => clipListeners.delete(listener);
+  },
+  setLabels: async (list) => {
+    cameras = cameras.map((c) => ({ ...c, ...list.find((l) => l.id === c.id) }));
   },
   listRecordings: () => ok(cameras.slice(0, 4).map((c, i) => ({
-    camId: c.id, camName: c.name, file: `demo-${i}.mp4`, size: (120 + i * 35) * 1024 ** 2,
+    camName: c.name, file: `demo-${i}.mp4`, size: (12 + i * 5) * 1024 ** 2,
     date: new Date().toLocaleDateString("sv"), start: `${new Date().toLocaleDateString("sv")} 09:${i}0:00`,
   }))),
   showFile: windowsOnly,

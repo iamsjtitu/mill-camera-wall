@@ -10,7 +10,8 @@ Zip wali copy: Extract karke MillCamera.exe chalayein. Usme auto update nahi hot
 Pehli baar apna password banayein, phir "Network khojein" ya "Camera jodein" se camera jodein.
 Windows Firewall pooche to "Private network" par Allow karein.
 
-Recording: Videos\MillCamera folder mein (Settings se badal sakte hain).
-Recording tabhi chalti hai jab software khula ho.
+Photo: Videos\MillCamera\Snapshots, Clip: Videos\MillCamera\Clips (Settings se folder badal sakte hain).
+Record button dabayein, dobara dabayein to clip save ho jaati hai (zyada se zyada 30 minute).
+Apne aap recording nahi hoti.
 Password bhool jayein to: software band karein, %APPDATA%\MillCamera\config.json
 kholein aur "auth": {...} ki jagah "auth": null likhein. Camera list bachi rahegi.

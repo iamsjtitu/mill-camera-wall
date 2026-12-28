@@ -3,29 +3,35 @@ import { Cctv } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CameraTile from "./CameraTile";
 import GridControls from "./GridControls";
+import AreaBar from "./AreaBar";
+import AreaDialog from "./AreaDialog";
+import NameDialog from "./NameDialog";
+import { useEscape } from "./useEscape";
 
 const savedLayout = () => Number(localStorage.getItem("layout")) || 16;
 
 export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act }) {
   const [layout, setLayout] = useState(savedLayout);
   const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(cameras.length / layout));
+  const [savedArea, setArea] = useState(() => localStorage.getItem("area") || "");
+  const [areaEdit, setAreaEdit] = useState(null);
+  const [renaming, setRenaming] = useState(null);
+
+  const areas = [...new Set(cameras.map((c) => c.zone).filter(Boolean))].sort();
+  const area = areas.includes(savedArea) ? savedArea : "";
+  const list = area ? cameras.filter((c) => c.zone === area) : cameras;
+  const pages = Math.max(1, Math.ceil(list.length / layout));
   const current = Math.min(page, pages - 1);
   const focused = cameras.find((c) => c.id === focusId);
-  const shown = focused ? [focused] : cameras.slice(current * layout, (current + 1) * layout);
-  const columns = focused ? 1 : Math.sqrt(layout);
+  const shown = focused ? [focused] : list.slice(current * layout, (current + 1) * layout);
+  // an area screen grows its tiles to fill the space when it has few cameras
+  const columns = focused ? 1 : Math.min(Math.sqrt(layout), area ? Math.ceil(Math.sqrt(list.length)) : 6);
+  const rows = area && !focused ? Math.ceil(shown.length / columns) : columns;
+  const selectArea = (next) => { setArea(next); setPage(0); onFocus(null); };
 
   useEffect(() => localStorage.setItem("layout", String(layout)), [layout]);
-
-  // Escape closes the big view; capture phase so an open dialog keeps the key for itself.
-  useEffect(() => {
-    if (!focusId) return undefined;
-    const onKey = (e) => {
-      if (e.key === "Escape" && !document.querySelector('[role="dialog"], [role="alertdialog"]')) onFocus(null);
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [focusId, onFocus]);
+  useEffect(() => localStorage.setItem("area", savedArea), [savedArea]);
+  useEscape(!!focusId, () => onFocus(null));
 
   if (!cameras.length) {
     return (
@@ -45,17 +51,21 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
 
   return (
     <div className="flex h-full flex-col">
+      <AreaBar areas={areas} cameras={cameras} active={area} onSelect={selectArea}
+        onCreate={() => setAreaEdit("")} onEdit={setAreaEdit} />
       <div className="min-h-0 flex-1 p-1">
         <div className="tile-grid" data-testid="camera-grid"
-          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${columns}, minmax(0, 1fr))` }}>
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
           {shown.map((cam) => (
             <CameraTile key={`${cam.id}-${cam.rev}`} camera={cam} single={columns === 1} focused={!!focused}
-              compact={columns >= 5} onToggleFocus={() => onFocus(focused ? null : cam.id)} act={act} />
+              compact={columns >= 5} onToggleFocus={() => onFocus(focused ? null : cam.id)} onRename={setRenaming} act={act} />
           ))}
         </div>
       </div>
-      <GridControls layout={layout} page={current} pages={pages} cameras={cameras} act={act} focused={!!focused}
-        shown={shown} onPage={setPage} onLayout={(n) => { setLayout(n); setPage(0); onFocus(null); }} onBack={() => onFocus(null)} />
+      <GridControls layout={layout} page={current} pages={pages} focused={!!focused} shown={shown} onPage={setPage}
+        onLayout={(n) => { setLayout(n); setPage(0); onFocus(null); }} onBack={() => onFocus(null)} />
+      {areaEdit !== null && <AreaDialog area={areaEdit} cameras={cameras} onSaved={setArea} onClose={() => setAreaEdit(null)} act={act} />}
+      {renaming && <NameDialog camera={renaming} areas={areas} onClose={() => setRenaming(null)} act={act} />}
     </div>
   );
 }

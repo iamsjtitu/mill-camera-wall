@@ -31,6 +31,12 @@ contextBridge.exposeInMainWorld("nvr", {
   },
   snapshot: (id) => call("snapshot", id),
   setRecording: (id, on) => call("record:set", id, on),
+  setLabels: (list) => call("camera:labels", list),
+  onClip: (listener) => {
+    const forward = (_e, result) => listener(result);
+    ipcRenderer.on("clip:done", forward);
+    return () => ipcRenderer.removeListener("clip:done", forward);
+  },
   listRecordings: () => call("recordings:list"),
   showFile: (file) => call("file:show", file),
   openRecording: (file) => call("recordings:open", file),

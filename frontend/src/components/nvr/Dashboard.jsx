@@ -10,6 +10,7 @@ import CameraDialog from "./CameraDialog";
 import DiscoveryDialog from "./DiscoveryDialog";
 import DeleteCameraDialog from "./DeleteCameraDialog";
 import DemoBanner from "./DemoBanner";
+import { useClipToasts } from "./useClipToasts";
 import UpdateBanner from "./UpdateBanner";
 
 export default function Dashboard({ onLock }) {
@@ -21,6 +22,7 @@ export default function Dashboard({ onLock }) {
   const [scanOpen, setScanOpen] = useState(false);
 
   const refresh = useCallback(() => api.getState().then(setData).catch(() => {}), []);
+  useClipToasts(refresh);
   useEffect(() => {
     refresh();
     const timer = setInterval(refresh, 4000);
@@ -54,7 +56,7 @@ export default function Dashboard({ onLock }) {
         <main className="min-w-0 flex-1">
           {view === "live" && <LiveView cameras={cameras} focusId={focusId} onFocus={setFocusId} act={act}
             onAdd={() => setEditing({})} onScan={() => setScanOpen(true)} />}
-          {view === "recordings" && <RecordingsView cameras={cameras} act={act} />}
+          {view === "recordings" && <RecordingsView act={act} />}
           {view === "settings" && <SettingsView settings={settings} act={act} />}
         </main>
       </div>

@@ -7,7 +7,7 @@ const maskUrl = (url = "") => url.replace(/\/\/[^/]*@/, "//***@").replace(/passw
 const HOST = /^[a-zA-Z0-9.-]+$/;
 
 function createStore({ file, defaultFolder, encrypt, decrypt }) {
-  const data = { auth: null, cameras: [], settings: { millName: "Meri Mill", maxGB: 100, folder: defaultFolder } };
+  const data = { auth: null, cameras: [], settings: { millName: "Meri Mill", folder: defaultFolder } };
   if (fs.existsSync(file)) {
     try {
       Object.assign(data, JSON.parse(fs.readFileSync(file, "utf8")));
@@ -54,7 +54,6 @@ function createStore({ file, defaultFolder, encrypt, decrypt }) {
       port: Number(input.port) || 554,
       channel: Number(input.channel) || 1,
       username: (input.username ?? old?.username ?? "").trim(),
-      record: old?.record || false,
       rev: (old?.rev || 0) + 1,
     };
     return { cam, secret };
@@ -99,10 +98,14 @@ function createStore({ file, defaultFolder, encrypt, decrypt }) {
       data.cameras = data.cameras.filter((c) => c.id !== id);
       persist();
     },
-    setRecord(id, on) {
-      const cam = find(id);
-      if (!cam) return;
-      cam.record = on;
+    // Renames cameras / assigns areas without restarting their streams.
+    setLabels(list) {
+      for (const { id, name, zone } of list) {
+        const cam = find(id);
+        if (!cam) continue;
+        if (name !== undefined) cam.name = String(name).trim().slice(0, 60) || cam.name;
+        if (zone !== undefined) cam.zone = String(zone).trim().slice(0, 40);
+      }
       persist();
     },
     url(id, quality) {
@@ -117,7 +120,6 @@ function createStore({ file, defaultFolder, encrypt, decrypt }) {
     settings: () => ({ ...data.settings }),
     saveSettings(patch) {
       if (patch.millName !== undefined) data.settings.millName = String(patch.millName).trim().slice(0, 60);
-      if (patch.maxGB !== undefined) data.settings.maxGB = Math.max(1, Number(patch.maxGB) || 100);
       if (patch.folder) data.settings.folder = patch.folder;
       persist();
     },

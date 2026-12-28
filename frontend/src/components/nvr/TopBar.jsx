@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Cctv, Lock, Plus, Radar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const TABS = [["live", "Live"], ["recordings", "Recordings"], ["settings", "Settings"]];
+const TABS = [["live", "Live"], ["recordings", "Clips"], ["settings", "Settings"]];
 
 function Clock() {
   const [now, setNow] = useState(new Date());
@@ -14,7 +14,7 @@ function Clock() {
 }
 
 export default function TopBar({ settings, cameras, view, onView, onAdd, onScan, onLock }) {
-  const recording = cameras.filter((c) => c.record).length;
+  const recording = cameras.filter((c) => c.recordingSince).length;
   return (
     <header className="flex h-14 shrink-0 items-center gap-4 border-b bg-card px-4">
       <Cctv className="h-5 w-5 text-primary" />

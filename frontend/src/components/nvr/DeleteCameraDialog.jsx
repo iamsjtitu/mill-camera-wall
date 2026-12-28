@@ -8,7 +8,7 @@ export default function DeleteCameraDialog({ camera, onClose, act }) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{camera.name} hatayein?</AlertDialogTitle>
-          <AlertDialogDescription>Camera list se hat jayega. Purani recording disk par rahegi.</AlertDialogDescription>
+          <AlertDialogDescription>Camera list se hat jayega. Save ki hui photo aur clip computer mein rahengi.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel data-testid="delete-cancel-button">Rehne dein</AlertDialogCancel>
