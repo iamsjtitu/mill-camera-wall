@@ -40,3 +40,6 @@ Auto start (Settings toggle, `--autostart` opens view-only camera screen without
 
 ## Iteration 6
 Zoom photo: saves only the visible zoomed region at source resolution to Snapshots (not available in view-only). Electron Xvfb test passed (/tmp/e2e/t6.js).
+
+## Iteration 7
+Photo stamp (name + date/time strip under every photo, rendered on canvas in renderer) and Photos tab (gallery, camera/date filter, viewer, delete). Electron Xvfb test passed (/tmp/e2e/t7.js).
