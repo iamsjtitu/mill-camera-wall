@@ -66,3 +66,6 @@ Swipe left/right in big view (`useSwipe.js`, not when zoomed). Verified with emu
 
 ## Iteration 14 (user bug: LG TV browser black screen)
 Causes (reproduced on Chromium 73/59 via electron 5 / 1.8 in /tmp/tv): bundle not transpiled for old Chromium; missing globalThis; fetch without credentials; Referrer-Policy no-referrer -> Origin null -> 403; CSP self not covering ws. Fixed; browserslist chrome>=53, react-app-polyfill, public/static/legacy.js. LG TVs play only one video at a time -> TV user agent forces 1-camera layout, remote arrows change camera. TV test harness: /tmp/tv/{serve.js,flow.js,probe.js,p59.js,run59.sh}. Not tested on real TV; webOS 4 shows light colours; webOS 3 and older unsupported. (/tmp/e2e/t10.js now stops at tray-lock step by design.)
+
+## Iteration 15 (user: browser blurry, slow, buffering)
+Remote big view now re-encoded (clear 1920@15fps 2Mbps; "Slow internet mode" 960@12fps 700k); grid copies H.264 sub (else 640@12 400k); 2s client buffer cushion for remote; desktop HD toggle (main stream for <=4 tiles). Harness /tmp/tv/runnet.sh passed. User upload speed unknown; not tested on real network.
