@@ -5,6 +5,7 @@ import TopBar from "./TopBar";
 import Sidebar from "./Sidebar";
 import LiveView from "./LiveView";
 import RecordingsView from "./RecordingsView";
+import PhotosView from "./PhotosView";
 import SettingsView from "./SettingsView";
 import CameraDialog from "./CameraDialog";
 import DiscoveryDialog from "./DiscoveryDialog";
@@ -56,6 +57,7 @@ export default function Dashboard({ onLock }) {
         <main className="min-w-0 flex-1">
           {view === "live" && <LiveView cameras={cameras} focusId={focusId} onFocus={setFocusId} act={act}
             onAdd={() => setEditing({})} onScan={() => setScanOpen(true)} />}
+          {view === "photos" && <PhotosView act={act} />}
           {view === "recordings" && <RecordingsView act={act} />}
           {view === "settings" && <SettingsView settings={settings} act={act} />}
         </main>

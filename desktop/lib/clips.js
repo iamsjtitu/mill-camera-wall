@@ -3,7 +3,7 @@ const path = require("path");
 const { spawn } = require("child_process");
 const { inputArgs, explain, runOnce } = require("./ffmpeg");
 
-const FILE_NAME = /^(.+)_(\d{4}-\d\d-\d\d)-(\d\d)-(\d\d)-(\d\d)\.mp4$/;
+const FILE_NAME = /^(.+)_(\d{4}-\d\d-\d\d)-(\d\d)-(\d\d)-(\d\d)\.(mp4|jpg)$/;
 const MAX_CLIP_MS = 30 * 60 * 1000;
 const MIN_BYTES = 4096;
 
@@ -87,16 +87,20 @@ function createClips({ ffmpeg, getFolder, onDone, maxMs = MAX_CLIP_MS }) {
   };
 }
 
-function listClips(folder, skip = new Set()) {
-  const dir = path.join(folder, "Clips");
+// Lists saved "<camera>_<date-time>" files of one type, newest first.
+function listMedia(folder, sub, ext, skip = new Set()) {
+  const dir = path.join(folder, sub);
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).flatMap((name) => {
-    const m = FILE_NAME.exec(name);
-    const file = path.join(dir, name);
-    if (!m || skip.has(file)) return [];
-    const [, camName, date, h, min, s] = m;
-    return [{ camName, file, date, start: `${date} ${h}:${min}:${s}`, size: fs.statSync(file).size }];
+  return fs.readdirSync(dir).flatMap((fileName) => {
+    const m = FILE_NAME.exec(fileName);
+    const file = path.join(dir, fileName);
+    if (!m || m[6] !== ext || skip.has(file)) return [];
+    const [, label, date, h, min, s] = m;
+    const name = label.replace(/ \(\d+\)$/, "");
+    const zoom = ext === "jpg" && name.endsWith(" zoom");
+    const camName = zoom ? name.slice(0, -5) : name;
+    return [{ camName, zoom, file, date, start: `${date} ${h}:${min}:${s}`, size: fs.statSync(file).size }];
   }).sort((a, b) => b.start.localeCompare(a.start));
 }
 
-module.exports = { createClips, listClips, mediaPath };
+module.exports = { createClips, listMedia, mediaPath };

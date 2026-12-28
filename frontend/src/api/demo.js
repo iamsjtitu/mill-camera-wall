@@ -22,6 +22,7 @@ let cameras = Array.from({ length: 20 }, (_, i) => make({
 }));
 let settings = { millName: "Demo Mill", autoStart: false, folder: "D:\\MillCamera" };
 const clipListeners = new Set();
+let photos = null;
 let password = "1234";
 let unlocked = true;
 const ok = async (v) => v;
@@ -63,7 +64,12 @@ export const demoApi = {
   testCamera: windowsOnly,
   scan: () => new Promise((resolve) => setTimeout(() => resolve([121, 122, 123, 124].map((n) => (
     { ip: `192.168.1.${n}`, name: "Sample camera", brand: "hikvision", onvif: true }))), 1200)),
-  snapshot: windowsOnly,
+  grabFrame: windowsOnly,
+  savePhoto: windowsOnly,
+  listPhotos: () => ok(photos ?? (photos = cameras.slice(0, 6).map((c, i) => ({
+    camName: c.name, zoom: i === 1, file: `demo-${i}.jpg`, url: c.preview,
+    date: new Date().toLocaleDateString("sv"), start: `${new Date().toLocaleDateString("sv")} 10:${i}5:00`,
+  })))),
   setRecording: async (id, on) => {
     cameras = cameras.map((c) => (c.id === id ? { ...c, recordingSince: on ? Date.now() : 0 } : c));
     if (!on) clipListeners.forEach((l) => l({ camId: id, demo: true }));
@@ -86,7 +92,10 @@ export const demoApi = {
   }))),
   showFile: windowsOnly,
   openRecording: windowsOnly,
-  deleteRecording: windowsOnly,
+  deleteRecording: async (file) => {
+    if (!file.endsWith(".jpg")) await windowsOnly();
+    photos = photos.filter((p) => p.file !== file);
+  },
   saveSettings: async (patch) => { settings = { ...settings, ...patch }; },
   pickFolder: windowsOnly,
   openFolder: windowsOnly,

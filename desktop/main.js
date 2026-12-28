@@ -1,11 +1,12 @@
 const { app, BrowserWindow, ipcMain, Menu, safeStorage, shell, dialog, powerSaveBlocker } = require("electron");
 const fs = require("fs");
+const crypto = require("crypto");
 const path = require("path");
 const { pathToFileURL } = require("url");
 const { createStore } = require("./lib/store");
 const { runOnce } = require("./lib/ffmpeg");
 const { startStream } = require("./lib/stream");
-const { createClips, listClips, mediaPath } = require("./lib/clips");
+const { createClips, listMedia, mediaPath } = require("./lib/clips");
 const { discover, portOpen } = require("./lib/discovery");
 const { findChannels } = require("./lib/nvr");
 const { createUpdater } = require("./lib/updater");
@@ -56,7 +57,7 @@ function handle(channel, fn, { open = false, view = false } = {}) {
 
 function insideFolder(file) {
   const rel = path.relative(store.settings().folder, file);
-  if (rel.startsWith("..") || path.isAbsolute(rel) || !file.endsWith(".mp4")) throw new Error("File nahi mili");
+  if (rel.startsWith("..") || path.isAbsolute(rel) || !/\.(mp4|jpg)$/.test(file)) throw new Error("File nahi mili");
   return file;
 }
 
@@ -71,10 +72,16 @@ async function setRecording(id, on) {
   clips.start(id, findCamera(id).name, store.url(id, "main"));
 }
 
-async function snapshot(id) {
-  const file = mediaPath(path.join(store.settings().folder, "Snapshots"), findCamera(id).name, "jpg");
-  await runOnce(ffmpeg, store.url(id, "main"), ["-frames:v", "1", "-q:v", "2", "-update", "1", "-y", file]);
-  return { file };
+// The renderer stamps name and time on the frame, then hands it back to savePhoto.
+async function grabFrame(id) {
+  findCamera(id);
+  const tmp = path.join(app.getPath("temp"), `millcam-${crypto.randomUUID()}.jpg`);
+  try {
+    await runOnce(ffmpeg, store.url(id, "main"), ["-frames:v", "1", "-q:v", "2", "-update", "1", "-y", tmp]);
+    return fs.readFileSync(tmp);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
 }
 
 async function addNvr({ prefix, ...common }) {
@@ -147,22 +154,26 @@ function registerCameras() {
   }, { open: true });
 }
 
-function saveZoomPhoto(id, bytes) {
-  const file = mediaPath(path.join(store.settings().folder, "Snapshots"), `${findCamera(id).name} zoom`, "jpg");
+function savePhoto(id, bytes, zoom) {
+  const name = `${findCamera(id).name}${zoom ? " zoom" : ""}`;
+  const file = mediaPath(path.join(store.settings().folder, "Snapshots"), name, "jpg");
   fs.writeFileSync(file, Buffer.from(bytes));
   return { file };
 }
+
+const listSaved = (sub, ext, skip) => listMedia(store.settings().folder, sub, ext, skip)
+  .map((r) => ({ ...r, url: pathToFileURL(r.file).href }));
 
 function applyAutoStart() {
   if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!store.settings().autoStart, args: ["--autostart"] });
 }
 
 function registerFiles() {
-  handle("snapshot", snapshot);
-  handle("snapshot:zoom", saveZoomPhoto);
+  handle("photo:grab", grabFrame);
+  handle("photo:save", savePhoto);
+  handle("photos:list", () => listSaved("Snapshots", "jpg"));
   handle("record:set", setRecording);
-  handle("recordings:list", () => listClips(store.settings().folder, clips.activeFiles())
-    .map((r) => ({ ...r, url: pathToFileURL(r.file).href })));
+  handle("recordings:list", () => listSaved("Clips", "mp4", clips.activeFiles()));
   handle("file:show", (file) => shell.showItemInFolder(path.normalize(file)));
   handle("recordings:open", (file) => shell.openPath(insideFolder(file)));
   handle("recordings:delete", (file) => fs.unlinkSync(insideFolder(file)));

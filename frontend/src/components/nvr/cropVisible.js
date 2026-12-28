@@ -1,5 +1,5 @@
 // Copies the part of the video visible in the zoomed frame, at the camera's own resolution.
-export async function cropVisible(frame, view) {
+export function cropVisible(frame, view) {
   const video = frame.querySelector("video");
   if (!video?.videoWidth) throw new Error("Video abhi chal nahi rahi");
   const { width, height } = frame.getBoundingClientRect();
@@ -18,6 +18,5 @@ export async function cropVisible(frame, view) {
   canvas.height = Math.round((bottom - top) / fit);
   canvas.getContext("2d").drawImage(video, (left - offX) / fit, (top - offY) / fit,
     canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.95));
-  return new Uint8Array(await blob.arrayBuffer());
+  return canvas;
 }

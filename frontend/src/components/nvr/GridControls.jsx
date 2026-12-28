@@ -1,7 +1,7 @@
 import { Camera, ChevronLeft, ChevronRight, Maximize } from "lucide-react";
 import { toast } from "sonner";
-import { api } from "@/api";
 import { Button } from "@/components/ui/button";
+import { takePhoto } from "./photo";
 
 const LAYOUTS = [1, 4, 9, 16, 25, 36];
 
@@ -11,7 +11,7 @@ async function snapshotAll(cameras) {
   let error = "";
   for (const cam of cameras) {
     try {
-      await api.snapshot(cam.id);
+      await takePhoto(cam);
       ok += 1;
     } catch (e) {
       error = e.message;

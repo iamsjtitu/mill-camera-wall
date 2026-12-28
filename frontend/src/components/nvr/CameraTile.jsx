@@ -6,6 +6,7 @@ import RecBadge from "./RecBadge";
 import { dragProps } from "./dragProps";
 import ZoomBox from "./ZoomBox";
 import { cropVisible } from "./cropVisible";
+import { stampPhoto, takePhoto } from "./photo";
 
 const Action = ({ title, onClick, testId, children }) => (
   <button title={title} onClick={(e) => { e.stopPropagation(); onClick(); }} data-testid={testId}
@@ -16,10 +17,13 @@ export default function CameraTile({ camera, single, focused, compact, onToggleF
   const recording = camera.recordingSince > 0;
   const saved = ({ file }) => toast.success("Photo save ho gaya", { description: file, action: { label: "Dikhayein", onClick: () => api.showFile(file) } });
   const failed = (e) => toast.error(e.message);
-  const takeSnapshot = () => api.snapshot(camera.id).then(saved).catch(failed);
+  const takeSnapshot = () => takePhoto(camera).then(saved).catch(failed);
   const takeZoomPhoto = (frame, view) => {
     if (api.isDemo) return toast.info("Demo hai - zoom photo Windows software mein save hogi");
-    return cropVisible(frame, view).then((bytes) => api.saveZoomPhoto(camera.id, bytes)).then(saved).catch(failed);
+    // crop synchronously so the photo is the picture on screen at the moment of the click
+    return new Promise((resolve) => resolve(cropVisible(frame, view)))
+      .then((crop) => stampPhoto(crop, camera.name, new Date()))
+      .then((bytes) => api.savePhoto(camera.id, bytes, true)).then(saved).catch(failed);
   };
 
   return (

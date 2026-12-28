@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Cctv, Lock, Plus, Radar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const TABS = [["live", "Live"], ["recordings", "Clips"], ["settings", "Settings"]];
+const TABS = [["live", "Live"], ["photos", "Photos"], ["recordings", "Clips"], ["settings", "Settings"]];
 
 function Clock() {
   const [now, setNow] = useState(new Date());
