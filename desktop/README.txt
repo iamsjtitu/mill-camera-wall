@@ -19,6 +19,7 @@ Tray se kholne par password poochta hai (Settings se band kar sakte hain).
 Bade camera view mein left / right arrow key se pichhla / agla camera (phone par swipe).
 Internet se dekhna: Settings > "Internet se dekhein". Cloudflare domain aur tunnel token chahiye.
 Software khula aur computer chalu rehna zaroori hai. Bahar se sirf camera dekh sakte hain.
+Browser mein Picture "Auto" rehta hai: internet dheema hone par quality apne aap kam hoti hai.
 Har photo ke niche camera ka naam, tareekh aur samay likha aata hai. "Photos" tab mein saari photo dikhti hain.
 Auto start: Settings mein chalu karein. Windows login hote hi camera screen khulti hai (sirf dekhne ke liye).
 Zoom: camera ko bada karke mouse wheel ghumayein, pakad kar idhar-udhar karein. "Zoom photo" sirf dikh raha hissa save karta hai.

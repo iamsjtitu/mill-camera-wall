@@ -2,7 +2,7 @@
 const STALL_MS = 25000;
 
 // cushion: seconds of video kept in hand so an uneven internet link does not stutter.
-export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported, onError, cushion = 0 }) {
+export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported, onError, onStall, cushion = 0 }) {
   // iPhone Safari only has ManagedMediaSource
   const Source = window.ManagedMediaSource || window.MediaSource;
   if (!Source) {
@@ -20,6 +20,7 @@ export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported
   let received = false;
   let blocked = false;
   let holding = false;
+  let started = false;
 
   // some browsers ignore autoplay, so ask for playback and offer a tap when refused
   const play = () => {
@@ -38,13 +39,15 @@ export function attachStream({ video, start, onPlaying, onBlocked, onUnsupported
   };
   // after running dry, wait until the cushion is full again instead of stuttering
   const waiting = () => {
-    if (!cushion || !buffer?.buffered.length) return;
+    if (!cushion || !buffer?.buffered.length || video.seeking || holding) return;
+    if (started && !document.hidden) onStall?.();
     holding = true;
     video.pause();
   };
   const playing = () => {
     clearTimeout(watchdog);
     blocked = false;
+    started = true;
     onPlaying();
   };
 

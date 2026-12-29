@@ -120,7 +120,7 @@ function createRemoteServer({ root, version, checkPassword, getState, startStrea
       return write(chunk);
     };
     try {
-      stop = startStream(params.get("cam"), { quality: params.get("q") === "main" ? "main" : "sub", transcode: params.get("transcode") === "1", fast: params.get("fast") === "1" }, onMessage);
+      stop = startStream(params.get("cam"), { quality: params.get("q") === "main" ? "main" : "sub", transcode: params.get("transcode") === "1", level: [1, 2].includes(Number(params.get("level"))) ? Number(params.get("level")) : 0 }, onMessage);
     } catch (e) {
       onMessage({ type: "error", message: e.message });
     }

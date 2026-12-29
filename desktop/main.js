@@ -237,8 +237,8 @@ function registerRemote() {
         settings: { millName: store.settings().millName },
         cameras: store.cameras().map(({ id, name, zone, rev }) => ({ id, name, zone, rev })),
       }),
-      startStream: (camId, { quality, transcode, fast }, onMessage) =>
-        startWebStream({ ffmpeg, url: store.url(camId, quality), quality, transcode, fast, onMessage }),
+      startStream: (camId, { quality, transcode, level }, onMessage) =>
+        startWebStream({ ffmpeg, url: store.url(camId, quality), quality, transcode, level, onMessage }),
     },
   });
   handle("remote:status", () => remote.status());

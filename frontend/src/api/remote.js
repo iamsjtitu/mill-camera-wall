@@ -1,3 +1,5 @@
+import { quality as picture } from "@/components/nvr/quality";
+
 // Used when the page is served by the mill computer over the internet (view only).
 const offline = "Mill computer se connection nahi ho raha";
 
@@ -13,8 +15,8 @@ async function request(url, options) {
 const post = (url, data) => request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 
 function startStream(camId, { quality, transcode }, onMessage) {
-  const fast = localStorage.getItem("slowNet") === "1" ? "1" : "0";
-  const query = new URLSearchParams({ cam: camId, q: quality, transcode: transcode ? "1" : "0", fast });
+  const level = String(picture.get().level);
+  const query = new URLSearchParams({ cam: camId, q: quality, transcode: transcode ? "1" : "0", level });
   const ws = new WebSocket(`${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws/stream?${query}`);
   ws.binaryType = "arraybuffer";
   let mime = "";
@@ -34,7 +36,10 @@ function startStream(camId, { quality, transcode }, onMessage) {
     mime = "";
   };
   ws.onclose = () => {
-    if (!closed && !failed) onMessage({ type: "error", message: offline });
+    if (closed || failed) return;
+    // the mill computer drops a viewer that cannot keep up
+    picture.stall();
+    onMessage({ type: "error", message: offline });
   };
   return () => {
     closed = true;

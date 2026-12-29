@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/api";
 import { attachStream } from "./attachStream";
+import { useQuality } from "./QualitySelect";
+import { quality as picture } from "./quality";
 
 export default function LivePlayer({ cameraId, quality }) {
   const videoRef = useRef(null);
   const [status, setStatus] = useState({ state: "connecting", message: "" });
   const [transcode, setTranscode] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // only internet viewers reconnect when the picture level changes
+  const { level } = useQuality();
+  const netLevel = api.isRemote ? level : 0;
 
   useEffect(() => {
     let retry;
@@ -14,6 +19,7 @@ export default function LivePlayer({ cameraId, quality }) {
     const detach = attachStream({
       video: videoRef.current,
       cushion: api.isRemote ? 2 : 0,
+      onStall: picture.stall,
       start: (onMessage) => api.startStream(cameraId, { quality, transcode }, onMessage),
       onPlaying: () => setStatus({ state: "playing", message: "" }),
       onBlocked: () => setStatus({ state: "blocked", message: "" }),
@@ -30,7 +36,7 @@ export default function LivePlayer({ cameraId, quality }) {
       clearTimeout(retry);
       detach();
     };
-  }, [cameraId, quality, transcode, attempt]);
+  }, [cameraId, quality, transcode, attempt, netLevel]);
 
   return (
     <div className="relative h-full w-full">

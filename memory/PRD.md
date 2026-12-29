@@ -69,3 +69,6 @@ Causes (reproduced on Chromium 73/59 via electron 5 / 1.8 in /tmp/tv): bundle no
 
 ## Iteration 15 (user: browser blurry, slow, buffering)
 Remote big view now re-encoded (clear 1920@15fps 2Mbps; "Slow internet mode" 960@12fps 700k); grid copies H.264 sub (else 640@12 400k); 2s client buffer cushion for remote; desktop HD toggle (main stream for <=4 tiles). Harness /tmp/tv/runnet.sh passed. User upload speed unknown; not tested on real network.
+
+## Iteration 16
+Auto Quality for remote viewers (`quality.js`, `QualitySelect.jsx`; levels 0-2; 3 stalls/30s steps down, 2 min calm steps up with backoff; replaces Slow internet button). Tests: /tmp/tv/quality.test.mjs, /tmp/tv/runauto.sh (RATE=110000 throttled proxy; PORT_=8790 unthrottled).

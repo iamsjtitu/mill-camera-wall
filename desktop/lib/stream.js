@@ -35,7 +35,10 @@ const PROFILES = {
   clear: { width: 1920, fps: 15, rate: 2000 },
   fast: { width: 960, fps: 12, rate: 700 },
   grid: { width: 640, fps: 12, rate: 400 },
+  mini: { width: 320, fps: 8, rate: 150 },
 };
+// profile per internet level (0 clear, 1 light, 2 lightest); null sends the camera's own video
+const LEVELS = { main: ["clear", "fast", "grid"], sub: [null, "grid", "mini"] };
 
 function transcodeArgs({ hd, profile }) {
   const web = PROFILES[profile];
@@ -75,11 +78,11 @@ function startStream({ ffmpeg, url, transcode, profile, hd, onMessage }) {
 }
 
 // Internet viewers: the big view is always re-encoded to fit the mill's upload speed. Small tiles are
-// sent as they are, unless the browser could not play them (for example H.265).
+// sent as they are while the link is good, unless the browser could not play them (for example H.265).
 function startWebStream(options, start = startStream) {
-  const big = options.quality === "main";
-  const convert = { ...options, transcode: true, profile: big ? (options.fast ? "fast" : "clear") : "grid" };
-  if (big || options.transcode) return start(convert);
+  const profile = LEVELS[options.quality === "main" ? "main" : "sub"][options.level || 0];
+  const convert = { ...options, transcode: true, profile: profile || "grid" };
+  if (profile || options.transcode) return start(convert);
   let stop = () => {};
   const forward = (msg) => {
     if (msg.type === "init" && !msg.mime.includes("avc1")) {
