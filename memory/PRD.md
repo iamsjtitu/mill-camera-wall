@@ -72,3 +72,6 @@ Remote big view now re-encoded (clear 1920@15fps 2Mbps; "Slow internet mode" 960
 
 ## Iteration 16
 Auto Quality for remote viewers (`quality.js`, `QualitySelect.jsx`; levels 0-2; 3 stalls/30s steps down, 2 min calm steps up with backoff; replaces Slow internet button). Tests: /tmp/tv/quality.test.mjs, /tmp/tv/runauto.sh (RATE=110000 throttled proxy; PORT_=8790 unthrottled).
+
+## Dec 2026: cameras stay connected
+- Enlarge/Esc, tab, page, layout and area changes no longer reconnect (useKept.js, CameraVideo.jsx: light stream always on, sharp stream layered on top). Remote browsers keep max 9; TV keeps 1. Verified in iteration_13.
