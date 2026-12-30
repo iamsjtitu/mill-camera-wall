@@ -11,6 +11,7 @@ import { useEscape } from "./useEscape";
 import { useArrowKeys } from "./useArrowKeys";
 import { useSwipe } from "./useSwipe";
 import { isTv } from "./isTv";
+import { useKept } from "./useKept";
 
 // internet viewers start with fewer streams to spare the mill's upload speed
 // full quality for up to HD_MAX tiles; phones start with it off to save mobile data
@@ -20,7 +21,7 @@ const savedHd = () => !api.isRemote && localStorage.getItem("hd") !== "0";
 
 const savedLayout = () => Number(localStorage.getItem("layout")) || (api.isRemote ? 4 : 16);
 
-export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act, readOnly }) {
+export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act, readOnly, active = true }) {
   const [chosen, setLayout] = useState(savedLayout);
   const layout = isTv ? 1 : chosen;
   const [page, setPage] = useState(0);
@@ -35,16 +36,21 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
   const pages = Math.max(1, Math.ceil(list.length / layout));
   const current = Math.min(page, pages - 1);
   const focused = cameras.find((c) => c.id === focusId);
-  const shown = focused ? [focused] : list.slice(current * layout, (current + 1) * layout);
+  const onPageNow = list.slice(current * layout, (current + 1) * layout);
+  const shown = focused ? [focused] : onPageNow;
   // an area screen grows its tiles to fill the space when it has few cameras
-  const columns = focused ? 1 : Math.min(Math.sqrt(layout), area ? Math.ceil(Math.sqrt(list.length)) : 6);
-  const rows = area && !focused ? Math.ceil(shown.length / columns) : columns;
+  const columns = Math.min(Math.sqrt(layout), area ? Math.ceil(Math.sqrt(list.length)) : 6);
+  const rows = area ? Math.ceil(onPageNow.length / columns) : columns;
+  // the big view lies on top of the grid, so the tiles under it stay connected
+  const visible = new Set([...(isTv && focused ? [] : onPageNow), ...shown].map((c) => c.id));
+  const kept = useKept([...visible]);
+  const sharpGrid = columns === 1 || (hd && onPageNow.length <= HD_MAX);
   const selectArea = (next) => { setArea(next); setPage(0); onFocus(null); };
 
   useEffect(() => localStorage.setItem("layout", String(chosen)), [chosen]);
   useEffect(() => localStorage.setItem("area", savedArea), [savedArea]);
   useEffect(() => { if (!api.isRemote) localStorage.setItem("hd", hd ? "1" : "0"); }, [hd]);
-  useEscape(!!focusId, () => onFocus(null));
+  useEscape(active && !!focusId, () => onFocus(null));
   const stepCamera = (step) => {
     // stay inside the area screen unless the open camera came from outside it
     const order = list.some((c) => c.id === focused.id) ? list : cameras;
@@ -52,7 +58,7 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
     onFocus(order[(index + step + order.length) % order.length].id);
   };
   // on a TV the remote's left / right also change the camera without opening the big view
-  useArrowKeys(!!focused || isTv, focused ? stepCamera : (step) => setPage((current + step + pages) % pages));
+  useArrowKeys(active && (!!focused || isTv), focused ? stepCamera : (step) => setPage((current + step + pages) % pages));
   const swipe = useSwipe(!!focused, stepCamera);
 
   if (!cameras.length && readOnly) {
@@ -80,12 +86,16 @@ export default function LiveView({ cameras, focusId, onFocus, onAdd, onScan, act
       <AreaBar areas={areas} cameras={cameras} active={area} onSelect={selectArea}
         onCreate={readOnly ? undefined : () => setAreaEdit("")} onEdit={setAreaEdit} />
       <div className={`min-h-0 flex-1 p-1 ${focused ? "touch-pan-y" : ""}`} data-testid="camera-stage" {...swipe}>
-        <div className="tile-grid" data-testid="camera-grid"
+        <div className="tile-grid relative" data-testid="camera-grid"
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
-          {shown.map((cam) => (
-            <CameraTile key={`${cam.id}-${cam.rev}`} camera={cam} single={columns === 1 || (hd && shown.length <= HD_MAX)} focused={!!focused}
-              compact={columns >= 5} onToggleFocus={() => onFocus(focused ? null : cam.id)} onRename={setRenaming} act={act} readOnly={readOnly} />
-          ))}
+          {cameras.filter((c) => kept.has(c.id)).map((cam) => {
+            const big = cam.id === focused?.id;
+            return (
+              <CameraTile key={`${cam.id}-${cam.rev}`} camera={cam} focused={big} hidden={!visible.has(cam.id)}
+                sharp={big || (visible.has(cam.id) && sharpGrid)} compact={columns >= 5 && !big}
+                onToggleFocus={() => onFocus(big ? null : cam.id)} onRename={setRenaming} act={act} readOnly={readOnly} />
+            );
+          })}
         </div>
       </div>
       <GridControls hd={hd} onHd={shown.length <= HD_MAX ? () => setHd(!hd) : undefined} readOnly={readOnly} layout={layout} page={current} pages={pages} focused={!!focused} shown={shown} onPage={setPage}

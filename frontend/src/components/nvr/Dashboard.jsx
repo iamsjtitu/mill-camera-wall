@@ -55,8 +55,11 @@ export default function Dashboard({ onLock }) {
       <div className="flex min-h-0 flex-1">
         <Sidebar cameras={cameras} focusId={focusId} onFocus={focus} onEdit={setEditing} onRemove={setRemoving} act={act} />
         <main className="min-w-0 flex-1">
-          {view === "live" && <LiveView cameras={cameras} focusId={focusId} onFocus={setFocusId} act={act}
-            onAdd={() => setEditing({})} onScan={() => setScanOpen(true)} />}
+          {/* stays mounted on other tabs so the cameras remain connected */}
+          <div className={view === "live" ? "h-full" : "hidden"}>
+            <LiveView active={view === "live"} cameras={cameras} focusId={focusId} onFocus={setFocusId} act={act}
+              onAdd={() => setEditing({})} onScan={() => setScanOpen(true)} />
+          </div>
           {view === "photos" && <PhotosView act={act} />}
           {view === "recordings" && <RecordingsView act={act} />}
           {view === "settings" && <SettingsView settings={settings} act={act} />}

@@ -1,6 +1,7 @@
 // Copies the part of the video visible in the zoomed frame, at the camera's own resolution.
 export function cropVisible(frame, view) {
-  const video = frame.querySelector("video");
+  // the sharp picture, once playing, lies above the grid one
+  const video = Array.from(frame.querySelectorAll("video")).filter((v) => v.videoWidth && !v.closest("[data-waiting]")).pop();
   if (!video?.videoWidth) throw new Error("Video abhi chal nahi rahi");
   const { width, height } = frame.getBoundingClientRect();
   // the video is letterboxed (object-contain) inside the frame

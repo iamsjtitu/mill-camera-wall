@@ -1,7 +1,7 @@
 import { Camera, Circle, Maximize2, Minimize2, Pencil, Square } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/api";
-import LivePlayer from "./LivePlayer";
+import CameraVideo from "./CameraVideo";
 import RecBadge from "./RecBadge";
 import { dragProps } from "./dragProps";
 import ZoomBox from "./ZoomBox";
@@ -13,7 +13,7 @@ const Action = ({ title, onClick, testId, children }) => (
     className="rounded-sm bg-black/70 p-1.5 text-white hover:bg-primary hover:text-black">{children}</button>
 );
 
-export default function CameraTile({ camera, single, focused, compact, onToggleFocus, onRename, act, readOnly }) {
+export default function CameraTile({ camera, sharp, hidden, focused, compact, onToggleFocus, onRename, act, readOnly }) {
   const recording = camera.recordingSince > 0;
   const saved = ({ file }) => toast.success("Photo save ho gaya", { description: file, action: { label: "Dikhayein", onClick: () => api.showFile(file) } });
   const failed = (e) => toast.error(e.message);
@@ -27,12 +27,12 @@ export default function CameraTile({ camera, single, focused, compact, onToggleF
   };
 
   return (
-    <div className={`group relative min-h-0 overflow-hidden border bg-black hover:border-primary ${focused ? "" : "cursor-pointer"}`}
+    <div className={`group min-h-0 overflow-hidden border bg-black hover:border-primary ${focused ? "absolute inset-0 z-10" : "relative cursor-pointer"} ${hidden ? "hidden" : ""}`}
       onClick={focused ? undefined : onToggleFocus} {...(focused || readOnly ? {} : dragProps(camera.id, act))} data-testid={`camera-tile-${camera.id}`}>
       <ZoomBox enabled={focused} camId={camera.id} onPhoto={readOnly ? undefined : takeZoomPhoto}>
         {api.isDemo
           ? <img src={camera.preview} alt={camera.name} draggable={false} className="h-full w-full object-cover opacity-80" />
-          : <LivePlayer cameraId={camera.id} quality={single ? "main" : "sub"} />}
+          : <CameraVideo cameraId={camera.id} sharp={sharp} />}
       </ZoomBox>
       <button title="Naam aur area badlein" disabled={readOnly} onClick={(e) => { e.stopPropagation(); onRename(camera); }} data-testid={`camera-name-${camera.id}`}
         className={`absolute left-1 top-1 flex max-w-[95%] items-center gap-1.5 bg-black/70 px-1.5 py-0.5 font-mono text-white hover:bg-primary hover:text-black ${compact ? "text-[9px]" : "text-[11px]"}`}>

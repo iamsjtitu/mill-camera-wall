@@ -4,7 +4,8 @@ import { attachStream } from "./attachStream";
 import { useQuality } from "./QualitySelect";
 import { quality as picture } from "./quality";
 
-export default function LivePlayer({ cameraId, quality }) {
+// overlay: a sharper picture that stays invisible until it plays, on top of the connected one.
+export default function LivePlayer({ cameraId, quality, overlay }) {
   const videoRef = useRef(null);
   const [status, setStatus] = useState({ state: "connecting", message: "" });
   const [transcode, setTranscode] = useState(false);
@@ -39,9 +40,10 @@ export default function LivePlayer({ cameraId, quality }) {
   }, [cameraId, quality, transcode, attempt, netLevel]);
 
   return (
-    <div className="relative h-full w-full">
+    <div className={overlay ? `absolute inset-0 bg-black ${status.state === "playing" ? "" : "opacity-0"}` : "relative h-full w-full"}
+      data-waiting={overlay && status.state !== "playing" ? "" : undefined}>
       <video ref={videoRef} muted autoPlay playsInline className="h-full w-full object-contain" />
-      {status.state !== "playing" && (
+      {!overlay && status.state !== "playing" && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-2 text-center font-mono text-[11px]"
           data-testid={`stream-status-${cameraId}`}>
           {status.state === "error" && <span className="text-amber-400">{status.message}<br />Dobara koshish ho rahi hai...</span>}
